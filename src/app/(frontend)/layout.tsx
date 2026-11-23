@@ -76,12 +76,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
           j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-          })(window,document,'script','dataLayer','GTM-P66V5MQF');
+          })(window,document,'script','dataLayer','GTM-KPX9BRM9');
         `}</Script>
       </head>
       <body className={`${roboto.variable} ${robotoCondensed.variable}`}>
         <noscript>
-          <iframe src="https://www.googletagmanager.com/ns.html?id=GTM-P66V5MQF" height="0" width="0" style={{ display: 'none', visibility: 'hidden' }} />
+          <iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KPX9BRM9" height="0" width="0" style={{ display: 'none', visibility: 'hidden' }} />
         </noscript>
         <Script src="//code.jivosite.com/widget/89zATt2IcH" strategy="lazyOnload" />
         <script

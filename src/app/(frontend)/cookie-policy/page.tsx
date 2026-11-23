@@ -14,7 +14,7 @@ const SECTIONS: [string, string][] = [
   ],
   [
     'Analytics Cookies — Google Tag Manager / Google Analytics',
-    'We use Google Tag Manager (container GTM-P66V5MQF) and Google Analytics to understand how visitors use the site — pages visited, time on page, and general traffic sources. These cookies collect anonymized usage data and are not used to identify you personally. Google may process this data on servers in the United States.',
+    'We use Google Tag Manager (container GTM-KPX9BRM9) and Google Analytics to understand how visitors use the site — pages visited, time on page, and general traffic sources. These cookies collect anonymized usage data and are not used to identify you personally. Google may process this data on servers in the United States.',
   ],
   [
     'Live Chat Cookies — JivoChat',
