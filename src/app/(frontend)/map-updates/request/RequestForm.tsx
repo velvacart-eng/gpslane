@@ -39,10 +39,10 @@ export default function MapUpdateRequestForm({ compact = false, minimal = false,
           </div>
         ) : null}
         <div>
-          <label htmlFor="deviceModel">GPS Device Name or Model Number *</label>
-          <input id="deviceModel" name="deviceModel" placeholder="e.g. Garmin DriveSmart 65, TomTom GO 520, nuvi 55" required />
+          <label htmlFor="deviceModel">GPS Device Name or Model Number</label>
+          <input id="deviceModel" name="deviceModel" placeholder="e.g. Garmin DriveSmart 65, TomTom GO 520, nuvi 55" />
           <p className="muted" style={{ fontSize: '0.78rem', margin: '0.3rem 0 0' }}>
-            Enter the exact model name or number on your device (e.g. Garmin DriveSmart 65, TomTom GO 520, Magellan RoadMate, nuvi 55) — it helps us confirm your maps instantly.
+            If you know it — the model name or number on your device or its box helps us confirm your maps faster.
           </p>
         </div>
         <div>

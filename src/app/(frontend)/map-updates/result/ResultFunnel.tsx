@@ -89,10 +89,22 @@ export default function ResultFunnel({ model, country }: { model: string; countr
     }
   }, [phase])
 
-  const openChat = () => {
+  const [chatFailed, setChatFailed] = useState(false)
+
+  const openChat = (intent: 'chat' | 'callback' = 'chat') => {
     const w = window as any
-    if (w.jivo_api?.open) w.jivo_api.open()
-    else if (w.jivo_api?.show) w.jivo_api.show()
+    w.dataLayer = w.dataLayer || []
+    w.dataLayer.push({ event: intent === 'callback' ? 'callback_request' : 'chat_open', page: 'map_update_funnel' })
+    if (intent === 'callback' && w.jivo_api?.setCustomData) {
+      try { w.jivo_api.setCustomData({ intent: 'request_callback', source: 'map_update_funnel' }) } catch { /* noop */ }
+    }
+    const tryOpen = (attemptsLeft: number) => {
+      if (w.jivo_api?.open) { w.jivo_api.open(); return }
+      if (w.jivo_api?.show) { w.jivo_api.show(); return }
+      if (attemptsLeft > 0) setTimeout(() => tryOpen(attemptsLeft - 1), 700)
+      else setChatFailed(true)
+    }
+    tryOpen(8)
   }
 
   const failed = phase === 3
@@ -212,13 +224,18 @@ export default function ResultFunnel({ model, country }: { model: string; countr
               or leave your number and <strong>a specialist will call you</strong> to provide the updates.
             </div>
             <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center', flexWrap: 'wrap' }}>
-              <button type="button" className="btn btn-primary" onClick={openChat}>
+              <button type="button" className="btn btn-primary" onClick={() => openChat('chat')}>
                 💬 Chat Now — Get Help Installing
               </button>
-              <a className="btn" href="tel:+18449667866" style={{ textDecoration: 'none' }}>
+              <button type="button" className="btn" onClick={() => openChat('callback')}>
                 📞 Request a Callback
-              </a>
+              </button>
             </div>
+            {chatFailed && (
+              <p className="muted" style={{ fontSize: '0.85rem', marginTop: '0.75rem' }}>
+                Chat is still loading — call us now at <a href="tel:+18449667866">+1 (844) 966-7866</a>
+              </p>
+            )}
             <p className="muted" style={{ fontSize: '0.82rem', marginTop: '1rem' }}>
               Average response time: under 2 minutes · Mon–Sat 9 AM – 7 PM PT
             </p>
