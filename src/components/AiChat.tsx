@@ -10,14 +10,14 @@ type Lead = { fullName?: string; phone?: string; deviceModel?: string; country?:
 
 function opener1(lead: Lead | null): string {
   const first = lead?.fullName?.trim().split(/\s+/)[0]
-  const device = lead?.deviceModel?.trim() || 'GPS unit'
-  return `Hi ${first || 'there'}! I got an alert that the map updates you were trying to install for your ${device} didn't go through — may I know the error code showing on the screen? It'll help me find the exact issue for you.`
+  const device = lead?.deviceModel?.trim() || 'your GPS'
+  return `Hi ${first || 'there'}! I see the map update for your ${device} didn't go through — what error code do you see on the screen?`
 }
 
 function opener2(lead: Lead | null): string {
   const first = lead?.fullName?.trim().split(/\s+/)[0]
   const device = lead?.deviceModel?.trim() || 'your unit'
-  return `Hi ${first || 'there'}, just checking in — I can see the map update failed with a server error on our side. The good news: your ${device} is eligible for automatic lifetime map updates with the latest 2026 maps, but there seems to be a driver/software issue on the device. Is your unit fairly new, and when did you last update the maps?`
+  return `No worries ${first || 'there'} — I can see it failed with server error 500 on our side. Your ${device} is still eligible for the latest 2026 maps though.`
 }
 
 function exitOpener(lead: Lead | null, caseId?: string): string {
@@ -65,23 +65,32 @@ export default function AiChat({ context, caseId, deviceType, ip }: { context?: 
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' })
   }, [msgs, busy])
 
-  // Proactive drip — opener1 at ~8s (asks error code), opener2 at ~18s if still no reply
+  // Proactive drip — starts ONLY after the funnel error screen is live.
+  // opener1 ~10s after error, opener2 ~10s later if still no reply.
   useEffect(() => {
     if (!isFunnel || autoSent.current) return
-    const t1 = setTimeout(() => {
-      if (userReplied || autoSent.current) return
-      autoSent.current = true
-      setMsgs((m) => [...m, { role: 'assistant', content: opener1(lead) }])
-      setOpen(true)
-      ;(window as any).dataLayer?.push({ event: 'ai_chat_proactive_open' })
-      drip2.current = setTimeout(() => {
-        setUserReplied((r) => {
-          if (!r) setMsgs((m) => [...m, { role: 'assistant', content: opener2(lead) }])
-          return r
-        })
+    let t1: ReturnType<typeof setTimeout> | null = null
+    const onDone = () => {
+      t1 = setTimeout(() => {
+        if (userReplied || autoSent.current) return
+        autoSent.current = true
+        setMsgs((m) => [...m, { role: 'assistant', content: opener1(lead) }])
+        setOpen(true)
+        ;(window as any).dataLayer?.push({ event: 'ai_chat_proactive_open' })
+        drip2.current = setTimeout(() => {
+          setUserReplied((r) => {
+            if (!r) setMsgs((m) => [...m, { role: 'assistant', content: opener2(lead) }])
+            return r
+          })
+        }, 10000)
       }, 10000)
-    }, 8000)
-    return () => { clearTimeout(t1); if (drip2.current) clearTimeout(drip2.current) }
+    }
+    window.addEventListener('gpslane:funnel-done', onDone)
+    return () => {
+      window.removeEventListener('gpslane:funnel-done', onDone)
+      if (t1) clearTimeout(t1)
+      if (drip2.current) clearTimeout(drip2.current)
+    }
   }, [isFunnel, userReplied, lead])
 
   // Exit intent — stop leavers, open chat with the callback pitch
@@ -120,6 +129,8 @@ export default function AiChat({ context, caseId, deviceType, ip }: { context?: 
       })
       const data = await res.json()
       if (!res.ok || !data.reply) throw new Error('fail')
+      // Human pacing — let "Linda is typing…" breathe before the reply lands
+      await new Promise((r) => setTimeout(r, 1200 + Math.random() * 1600))
       setMsgs((m) => [...m, { role: 'assistant', content: data.reply }])
       setFailed(false)
     } catch {

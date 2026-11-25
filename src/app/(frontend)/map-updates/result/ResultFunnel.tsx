@@ -114,6 +114,11 @@ export default function ResultFunnel({ model, country, chatProvider = 'jivo', de
   }
 
   const failed = phase === 3
+
+  // Signal the chatbot that the error screen is live — Linda's drip starts from here
+  useEffect(() => {
+    if (failed) window.dispatchEvent(new Event('gpslane:funnel-done'))
+  }, [failed])
   const downloadedMB = Math.round((filePct / 100) * fileMB)
   const remainingMB = Math.max(0, fileMB - downloadedMB)
   const etaSec = speed > 0 ? Math.round(remainingMB / speed) : 0
