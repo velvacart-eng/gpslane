@@ -27,7 +27,7 @@ function exitOpener(lead: Lead | null, caseId?: string): string {
   return `Wait — before you go${first ? `, ${first}` : ''}! I can see the updates for ${device} hit an error, but your unit is eligible for the latest 2026 maps and our specialists install them manually in about 20–30 minutes. Can I grab your name and best number? A specialist will call you within about 5 minutes${id ? ` — just quote case ID ${id}` : ''}.`
 }
 
-export default function AiChat({ context, caseId }: { context?: string; caseId?: string }) {
+export default function AiChat({ context, caseId, deviceType, ip }: { context?: string; caseId?: string; deviceType?: string; ip?: string }) {
   const [open, setOpen] = useState(false)
   const [msgs, setMsgs] = useState<Msg[]>([
     { role: 'assistant', content: 'Hi there! I\u2019m Linda from GPS Lane support. How can I help you today?' },
@@ -116,7 +116,7 @@ export default function AiChat({ context, caseId }: { context?: string; caseId?:
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: next, context, caseId, lead }),
+        body: JSON.stringify({ messages: next, context, caseId, lead, deviceType, ip }),
       })
       const data = await res.json()
       if (!res.ok || !data.reply) throw new Error('fail')

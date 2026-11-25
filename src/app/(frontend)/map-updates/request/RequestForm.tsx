@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useActionState, useEffect } from 'react'
+import { useActionState, useEffect, useState } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
 import { submitMapUpdateRequest, type RequestState } from './actions'
 
@@ -17,6 +17,11 @@ export default function MapUpdateRequestForm({ compact = false, minimal = false,
   const router = useRouter()
   const pathname = usePathname()
   const [state, formAction, pending] = useActionState(submitMapUpdateRequest, initial)
+  const [fullName, setFullName] = useState('')
+  const [email, setEmail] = useState('')
+  const [deviceModel, setDeviceModel] = useState('')
+  const [phone, setPhone] = useState('')
+  const [country, setCountry] = useState('us')
   useEffect(() => {
     if (!state.ok) return
     try {
@@ -40,28 +45,28 @@ export default function MapUpdateRequestForm({ compact = false, minimal = false,
       <div className={minimal ? 'grid grid-2' : 'grid grid-2'} style={{ gap: '1rem' }}>
         <div>
           <label htmlFor="fullName">Name *</label>
-          <input id="fullName" name="fullName" placeholder="Your full name" required />
+          <input id="fullName" name="fullName" placeholder="Your full name" required value={fullName} onChange={(e) => setFullName(e.target.value)} autoComplete="name" />
         </div>
         {!minimal ? (
           <div>
             <label htmlFor="email">Your Email *</label>
-            <input id="email" name="email" type="email" placeholder="you@example.com" required />
+            <input id="email" name="email" type="email" placeholder="you@example.com" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
           </div>
         ) : null}
         <div>
           <label htmlFor="deviceModel">GPS Device Name or Model Number</label>
-          <input id="deviceModel" name="deviceModel" placeholder="e.g. Garmin DriveSmart 65, TomTom GO 520, nuvi 55" />
+          <input id="deviceModel" name="deviceModel" placeholder="e.g. Garmin DriveSmart 65, TomTom GO 520, nuvi 55" value={deviceModel} onChange={(e) => setDeviceModel(e.target.value)} />
           <p className="muted" style={{ fontSize: '0.78rem', margin: '0.3rem 0 0' }}>
             If you know it — the model name or number on your device or its box helps us confirm your maps faster.
           </p>
         </div>
         <div>
           <label htmlFor="phone">Phone Number *</label>
-          <input id="phone" name="phone" type="tel" placeholder="(555) 123-4567" required />
+          <input id="phone" name="phone" type="tel" placeholder="(555) 123-4567" required value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" />
         </div>
         <div>
           <label htmlFor="country">Country</label>
-          <select id="country" name="country" defaultValue="us">
+          <select id="country" name="country" value={country} onChange={(e) => setCountry(e.target.value)}>
             <option value="us">United States</option>
             <option value="ca">Canada</option>
           </select>

@@ -22,7 +22,7 @@ const phaseMeta = [
   { icon: '🛠️', title: 'Specialist Assist', sub: 'Our team takes over' },
 ]
 
-export default function ResultFunnel({ model, country, chatProvider = 'jivo' }: { model: string; country: string; chatProvider?: 'ai' | 'jivo' }) {
+export default function ResultFunnel({ model, country, chatProvider = 'jivo', deviceType = 'desktop' }: { model: string; country: string; chatProvider?: 'ai' | 'jivo'; deviceType?: 'mobile' | 'tablet' | 'desktop' }) {
   const [phase, setPhase] = useState(0)
   const [pct, setPct] = useState(0)
   const [filePct, setFilePct] = useState(0)
@@ -235,6 +235,9 @@ export default function ResultFunnel({ model, country, chatProvider = 'jivo' }: 
             <div className="notice" style={{ textAlign: 'left', margin: '0 auto 1.25rem', maxWidth: '480px' }}>
               Chat with us now and a specialist will walk you through the install step-by-step —
               or leave your number and <strong>a specialist will call you</strong> to provide the updates.
+              {deviceType === 'desktop' && (
+                <><br /><br />💻 <em>Tip:</em> since you're on a computer, keep your GPS device connected via USB — the specialist will guide the connection step.</>
+              )}
             </div>
             <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center', flexWrap: 'wrap' }}>
               <button type="button" className="btn btn-primary" onClick={() => openChat('chat')}>
