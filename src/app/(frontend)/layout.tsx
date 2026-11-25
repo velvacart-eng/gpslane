@@ -2,8 +2,7 @@ import React from 'react'
 import Link from 'next/link'
 import Script from 'next/script'
 import { Roboto, Roboto_Condensed } from 'next/font/google'
-import CartIcon from '../../components/CartIcon'
-import MobileNav from '../../components/MobileNav'
+import SiteHeader from '../../components/SiteHeader'
 import ScrollToTop from '../../components/ScrollToTop'
 import CartProvider from '../../components/CartProvider'
 import './styles.css'
@@ -108,21 +107,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
         <ScrollToTop />
         <CartProvider>
-        <header className="site-header">
-          <div className="container header-inner">
-            <Link href="/" className="brand" aria-label="GPS Lane home">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/logo-gpslane.png" alt="GPS Lane" className="logo-img" />
-            </Link>
-            <MobileNav items={NAV} />
-            <div style={{ gridColumn: 3, justifySelf: 'end', display: 'flex', alignItems: 'center', gap: '0.9rem' }}>
-              <Link href="/wishlist" className="account-link" aria-label="My wishlist">♥</Link>
-              <CartIcon />
-              <Link href="/account" className="account-link" aria-label="My account">👤</Link>
-              <Link href="/shop" className="btn btn-primary header-cta">Shop GPS Devices</Link>
-            </div>
-          </div>
-        </header>
+        <SiteHeader items={NAV} />
         <main>{children}</main>
         <footer className="site-footer">
           <div className="container footer-grid">

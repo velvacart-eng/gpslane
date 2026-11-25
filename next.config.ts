@@ -37,6 +37,10 @@ const nextConfig: NextConfig = {
     ]
   },
   images: {
+    // Vercel's free image-optimization quota was exhausted, which made
+    // product images fail site-wide. Media already lives on Vercel Blob
+    // (CDN-cached), so serve originals directly and skip the optimizer.
+    unoptimized: true,
     localPatterns: [
       {
         pathname: '/api/media/file/**',
