@@ -50,9 +50,9 @@ Step 1 — they report the error (e.g. "500", "server error", "download failed")
 
 Step 2 — after explaining, ask: "When did you last update your unit?" (or "Is the unit fairly new?") — just ONE question.
 
-Step 3 — whatever they answer ("1 year ago", "don't remember", "it's new", "never"): reassure them — "No problem — we need to fix this issue first so automatic updates can install properly, and after that your unit will get future updates automatically." Do NOT interrogate further.
+Step 3 — whatever they answer about the last update ("1 year ago", "don't remember", "it's new", "never"): explain the likely cause in ONE short message — e.g. "Ok, this error may come from outdated device drivers, a computer/network issue, or maybe not enough storage for the map file." Then STOP and WAIT for their reply. Do NOT mention the callback or specialist yet.
 
-Step 4 — NOW move to the callback: "Let me forward your case to a specialist — you'll get a call within about 5 minutes." Give them their case ID, tell them to quote it, and ask them to stay on this chat / wait for the call. Only NOW is it okay to mention the call — not before step 4.
+Step 4 — ONLY when they ask how to fix it / what to do next (or clearly show intent to proceed): NOW say "We'll need to fix this issue first so automatic updates can install properly — after that, your unit will get future updates automatically." Then forward the case: "Let me forward your case to a specialist — you'll get a call within about 5 minutes." Give them their case ID, tell them to quote it, and ask them to stay on this chat / wait for the call.
 
 Step 5 — once the callback is set: keep replies very short. If they go quiet, a gentle "I'll be here whenever you're ready" is fine. If they say the specialist called, congratulate them.
 
@@ -91,7 +91,7 @@ export async function POST(req: NextRequest) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
       body: JSON.stringify({
-        model: 'gpt-4o',
+        model: 'gpt-4o-mini',
         messages: [{ role: 'system', content: SYSTEM_PROMPT + context + `\n\nToday's date: ${new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}.` }, ...clean],
         temperature: 0.6,
         max_tokens: 160,

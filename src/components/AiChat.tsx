@@ -93,6 +93,26 @@ export default function AiChat({ context, caseId, deviceType, ip }: { context?: 
     }
   }, [isFunnel, userReplied, lead])
 
+  // Quiet-user nudge — if Linda's callback pitch lands and user goes silent ~20s, follow up once
+  const nudgeSent = useRef(false)
+  useEffect(() => {
+    if (!isFunnel || nudgeSent.current) return
+    const last = msgs[msgs.length - 1]
+    if (!last || last.role !== 'assistant') return
+    if (!/case ID|specialist will call|forward your case/i.test(last.content)) return
+    const t = setTimeout(() => {
+      setMsgs((m) => {
+        const l = m[m.length - 1]
+        if (l?.role === 'assistant' && /case ID|specialist will call|forward your case/i.test(l.content) && !nudgeSent.current) {
+          nudgeSent.current = true
+          return [...m, { role: 'assistant', content: 'I\u2019m still here whenever you\u2019re ready — just stay on this chat and the specialist will call within about 5 minutes!' }]
+        }
+        return m
+      })
+    }, 20000)
+    return () => clearTimeout(t)
+  }, [msgs, isFunnel])
+
   // Exit intent — stop leavers, open chat with the callback pitch
   useEffect(() => {
     if (!isFunnel) return
@@ -129,8 +149,8 @@ export default function AiChat({ context, caseId, deviceType, ip }: { context?: 
       })
       const data = await res.json()
       if (!res.ok || !data.reply) throw new Error('fail')
-      // Human pacing — let "Linda is typing…" breathe before the reply lands
-      await new Promise((r) => setTimeout(r, 1200 + Math.random() * 1600))
+      // Human pacing — strict 5-7s "typing" beat before each reply lands
+      await new Promise((r) => setTimeout(r, 5000 + Math.random() * 2000))
       setMsgs((m) => [...m, { role: 'assistant', content: data.reply }])
       setFailed(false)
     } catch {
