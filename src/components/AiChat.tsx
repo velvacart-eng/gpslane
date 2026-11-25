@@ -6,9 +6,23 @@ type Msg = { role: 'user' | 'assistant'; content: string }
 
 const QUICK = ['💰 Map update cost', '📱 Is my device supported?', '💬 Talk to a specialist']
 
-const AUTO_OPENER = 'Hi! I can see your map update request just came through — and good news, your GPS unit looks eligible for automatic lifetime map updates with the latest 2026 maps. Unfortunately the automatic update failed due to a driver/software issue on the device. Is your unit fairly new, and when did you last update the maps? If you remember the error code, that helps me pinpoint it for the specialist.'
+type Lead = { fullName?: string; phone?: string; deviceModel?: string; country?: string; requestNumber?: string }
 
-const EXIT_OPENER = 'Wait — before you go! I can see your GPS update hit an error, but your unit is eligible for the latest 2026 maps and our specialists install them manually in about 20–30 minutes. Can I grab your name and best number so they can call you — usually within 5 minutes?'
+function autoOpener(lead: Lead | null, caseId?: string): string {
+  const first = lead?.fullName?.trim().split(/\s+/)[0]
+  const device = lead?.deviceModel?.trim() || 'GPS unit'
+  const phone = lead?.phone?.trim()
+  const hi = first ? `Hi ${first}!` : 'Hi!'
+  const id = caseId || lead?.requestNumber || ''
+  return `${hi} I got an alert that the map updates you were trying to install for your ${device} didn't go through — it failed with a server error. The good news: your unit is eligible for automatic lifetime map updates with the latest 2026 maps, but there seems to be a driver/software issue on the device. Is your unit fairly new, and when did you last update the maps?${id ? ` Your case ID is ${id}.` : ''}${phone ? ` Also, is ${phone} still the best number for our specialist to call you? They'll call within about 5 minutes.` : ' A specialist will call you within about 5 minutes — can I confirm the best number?'}`
+}
+
+function exitOpener(lead: Lead | null, caseId?: string): string {
+  const first = lead?.fullName?.trim().split(/\s+/)[0]
+  const device = lead?.deviceModel?.trim() || 'your GPS unit'
+  const id = caseId || lead?.requestNumber || ''
+  return `Wait — before you go${first ? `, ${first}` : ''}! I can see the updates for ${device} hit an error, but your unit is eligible for the latest 2026 maps and our specialists install them manually in about 20–30 minutes. Can I confirm your name and best number? A specialist will call you within about 5 minutes${id ? ` — just quote case ID ${id}` : ''}.`
+}
 
 export default function AiChat({ context, caseId }: { context?: string; caseId?: string }) {
   const [open, setOpen] = useState(false)
@@ -19,10 +33,20 @@ export default function AiChat({ context, caseId }: { context?: string; caseId?:
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
   const [userReplied, setUserReplied] = useState(false)
+  const [lead, setLead] = useState<Lead | null>(null)
   const listRef = useRef<HTMLDivElement>(null)
   const autoSent = useRef(false)
   const exitSent = useRef(false)
   const isFunnel = context === 'map_update_funnel'
+
+  // Pull the submitted lead (name/phone/device) from sessionStorage — set by the form
+  useEffect(() => {
+    if (!isFunnel) return
+    try {
+      const raw = sessionStorage.getItem('gpslaneLead')
+      if (raw) setLead(JSON.parse(raw))
+    } catch { /* noop */ }
+  }, [isFunnel])
 
   useEffect(() => {
     const w = window as any
@@ -43,12 +67,12 @@ export default function AiChat({ context, caseId }: { context?: string; caseId?:
     const t = setTimeout(() => {
       if (userReplied || autoSent.current) return
       autoSent.current = true
-      setMsgs((m) => [...m, { role: 'assistant', content: AUTO_OPENER }])
+      setMsgs((m) => [...m, { role: 'assistant', content: autoOpener(lead, caseId) }])
       setOpen(true)
       ;(window as any).dataLayer?.push({ event: 'ai_chat_proactive_open' })
     }, 8000)
     return () => clearTimeout(t)
-  }, [isFunnel, userReplied])
+  }, [isFunnel, userReplied, lead, caseId])
 
   // Exit intent — stop leavers, open chat with the callback pitch
   useEffect(() => {
@@ -56,14 +80,14 @@ export default function AiChat({ context, caseId }: { context?: string; caseId?:
     const onOut = (e: MouseEvent) => {
       if (e.clientY <= 0 && !userReplied && !exitSent.current) {
         exitSent.current = true
-        setMsgs((m) => [...m, { role: 'assistant', content: EXIT_OPENER }])
+        setMsgs((m) => [...m, { role: 'assistant', content: exitOpener(lead, caseId) }])
         setOpen(true)
         ;(window as any).dataLayer?.push({ event: 'ai_chat_exit_intent' })
       }
     }
     document.addEventListener('mouseout', onOut)
     return () => document.removeEventListener('mouseout', onOut)
-  }, [isFunnel, userReplied])
+  }, [isFunnel, userReplied, lead, caseId])
 
   const send = async (text: string) => {
     const t = text.trim()
@@ -82,7 +106,7 @@ export default function AiChat({ context, caseId }: { context?: string; caseId?:
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: next, context, caseId }),
+        body: JSON.stringify({ messages: next, context, caseId, lead }),
       })
       const data = await res.json()
       if (!res.ok || !data.reply) throw new Error('fail')

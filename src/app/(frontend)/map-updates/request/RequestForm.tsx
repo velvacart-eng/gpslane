@@ -18,12 +18,19 @@ export default function MapUpdateRequestForm({ compact = false, minimal = false,
   const [state, formAction, pending] = useActionState(submitMapUpdateRequest, initial)
   useEffect(() => {
     if (!state.ok) return
+    try {
+      sessionStorage.setItem('gpslaneLead', JSON.stringify({
+        fullName: state.fullName ?? '', phone: state.phone ?? '',
+        deviceModel: state.deviceModel ?? '', country: state.country ?? 'us',
+        requestNumber: state.requestNumber ?? '',
+      }))
+    } catch { /* noop */ }
     const p = new URLSearchParams()
     if (state.deviceModel) p.set('model', state.deviceModel)
     if (state.country) p.set('country', state.country)
     if (state.requestNumber) p.set('req', state.requestNumber)
     router.push(`/map-updates/result?${p.toString()}`)
-  }, [state.ok, state.deviceModel, state.country, state.requestNumber, router])
+  }, [state.ok, state.fullName, state.phone, state.deviceModel, state.country, state.requestNumber, router])
   const label = submitLabel ?? (minimal ? 'Schedule Map Update' : 'Request Map Update')
   return (
     <form action={formAction} className="form-grid">

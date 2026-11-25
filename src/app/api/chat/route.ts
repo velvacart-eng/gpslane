@@ -19,10 +19,16 @@ Rules:
 - Never ask for payment, card details, passwords, or sensitive data.
 - If the question is outside GPS/navigation topics or needs billing specifics you can't verify, offer the callback instead.`
 
-function funnelContext(caseId: string): string {
+function funnelContext(caseId: string, lead: any): string {
+  const name = typeof lead?.fullName === 'string' ? lead.fullName.slice(0, 80) : ''
+  const phone = typeof lead?.phone === 'string' ? lead.phone.slice(0, 30) : ''
+  const device = typeof lead?.deviceModel === 'string' ? lead.deviceModel.slice(0, 80) : ''
+  const onFile = [name && `name: ${name}`, phone && `phone: ${phone}`, device && `device: ${device}`].filter(Boolean).join(', ')
   return `
 
-FUNNEL CONTEXT — the visitor just submitted our map-update request form and watched the update assistant run. It showed: searching map servers → "2026 map updates found" → a download that reached ~90%+ → then failed with "server error 500". They are now on the help screen. We already have their name, phone and device on file${caseId ? ` — their case ID is ${caseId}` : ''}.
+FUNNEL CONTEXT — the visitor just submitted our map-update request form and watched the update assistant run. It showed: searching map servers → "2026 map updates found" → a download that reached ~90%+ → then failed with "server error 500". They are now on the help screen.${caseId ? ` Their case ID is ${caseId}.` : ''}${onFile ? ` Details we already collected on the form: ${onFile}.` : ' We already have their name, phone and device on file.'}
+
+Use their real details naturally — greet them by first name, mention their device, and reference the phone number on file when confirming the callback (e.g. "I have 555-123-4567 on file — is that the best number?"). Never read out the full phone number unless they ask or it's needed for confirmation; otherwise just confirm it.
 
 If they mention the map update, the download, the error, or seem confused about what happened:
 - Sympathize briefly: the direct download failed — that's normal, not their fault. Big map files (~2 GB) often fail on GPS devices because of limited storage or older firmware.
@@ -56,7 +62,8 @@ export async function POST(req: NextRequest) {
   }
 
   const caseId = typeof body?.caseId === 'string' ? body.caseId.replace(/[^A-Za-z0-9-]/g, '').slice(0, 30) : ''
-  const context = body?.context === 'map_update_funnel' ? funnelContext(caseId) : ''
+  const lead = body?.lead && typeof body.lead === 'object' ? body.lead : null
+  const context = body?.context === 'map_update_funnel' ? funnelContext(caseId, lead) : ''
 
   try {
     const res = await fetch('https://api.openai.com/v1/chat/completions', {

@@ -3,7 +3,7 @@
 import { getPayloadClient } from '../../../../lib/storefront'
 import { notifyOwner } from '../../../../lib/notify'
 
-export type RequestState = { ok: boolean; message: string; requestNumber?: string; deviceModel?: string; country?: string }
+export type RequestState = { ok: boolean; message: string; requestNumber?: string; deviceModel?: string; country?: string; fullName?: string; phone?: string }
 
 function isValidPhone(v: string): boolean {
   const d = v.replace(/\D/g, '')
@@ -48,7 +48,7 @@ export async function submitMapUpdateRequest(_prev: RequestState, formData: Form
       `New map-update request ${doc.requestNumber ?? ''} — ${doc.deviceModel || 'GPS device'}`,
       `Name: ${doc.fullName}\nPhone: ${doc.phone}\nEmail: ${doc.email ?? 'n/a'}\nDevice: ${doc.deviceModel ?? 'n/a'}\nCountry: ${doc.country}\nRequest #: ${doc.requestNumber}`,
     )
-    return { ok: true, message: 'Request received — a GPS Lane technician will call you to confirm compatibility. No payment is taken until your update is confirmed.', requestNumber: doc.requestNumber, deviceModel: doc.deviceModel, country: doc.country }
+    return { ok: true, message: 'Request received — a GPS Lane technician will call you to confirm compatibility. No payment is taken until your update is confirmed.', requestNumber: doc.requestNumber, deviceModel: doc.deviceModel, country: doc.country, fullName: doc.fullName, phone: doc.phone }
   } catch {
     return { ok: false, message: 'Something went wrong submitting the form. Please call +1 (844) 966-7866 or email info@gpslane.com.' }
   }
