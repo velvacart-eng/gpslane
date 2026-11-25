@@ -39,8 +39,11 @@ export default function MapUpdateRequestForm({ compact = false, minimal = false,
           </div>
         ) : null}
         <div>
-          <label htmlFor="deviceModel">GPS Name or Model Number</label>
-          <input id="deviceModel" name="deviceModel" placeholder="e.g. TomTom GO 5200, Garmin DriveSmart" />
+          <label htmlFor="deviceModel">GPS Device Name or Model Number *</label>
+          <input id="deviceModel" name="deviceModel" placeholder="e.g. Garmin DriveSmart 65, TomTom GO 520, nuvi 55" required />
+          <p className="muted" style={{ fontSize: '0.78rem', margin: '0.3rem 0 0' }}>
+            Enter the exact model name or number on your device (e.g. Garmin DriveSmart 65, TomTom GO 520, Magellan RoadMate, nuvi 55) — it helps us confirm your maps instantly.
+          </p>
         </div>
         <div>
           <label htmlFor="phone">Phone Number *</label>
@@ -57,6 +60,10 @@ export default function MapUpdateRequestForm({ compact = false, minimal = false,
       {state.message ? (
         <div className="notice">{state.message}{state.requestNumber ? ` (${state.requestNumber})` : ''}</div>
       ) : null}
+      <div style={{ display: 'none' }} aria-hidden="true">
+        <label htmlFor="website">Website</label>
+        <input id="website" name="website" tabIndex={-1} autoComplete="off" />
+      </div>
       <div>
         <button type="submit" className="btn btn-primary" disabled={pending}>
           {pending ? 'Submitting…' : label}

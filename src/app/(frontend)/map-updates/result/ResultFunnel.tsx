@@ -2,11 +2,21 @@
 
 import { useEffect, useRef, useState } from 'react'
 
-const PHASE_MS = [9000, 11000, 13000] // search → found → download → error
-const PHASE_TARGET = [30, 55, 88, 88] // overall progress % per phase
+// ~45s total: 20s searching (rotating servers) → 5s found → 20s downloading → error 500 → assist
+const PHASE_MS = [20000, 5000, 20000]
+const PHASE_TARGET = [45, 60, 92, 92]
+
+const SERVERS = [
+  'map-cdn-01.gpslane.net',
+  'na-mirror-02.gpslane.net',
+  'nav-express-eu-114.mapdata.io',
+  'update-node-07.gpslane.net',
+  'roads-poi-cdn-03.navserve.com',
+  'map-cdn-02.gpslane.net',
+]
 
 const phaseMeta = [
-  { icon: '🔍', title: 'Searching', sub: 'Scanning map servers for your device' },
+  { icon: '🔍', title: 'Searching', sub: 'Querying map update servers' },
   { icon: '🗺️', title: 'Found', sub: 'Latest 2026 map package located' },
   { icon: '⬇️', title: 'Downloading', sub: 'Fetching map files to your device' },
   { icon: '🛠️', title: 'Specialist Assist', sub: 'Our team takes over' },
@@ -16,6 +26,11 @@ export default function ResultFunnel({ model, country }: { model: string; countr
   const [phase, setPhase] = useState(0)
   const [pct, setPct] = useState(0)
   const [filePct, setFilePct] = useState(0)
+  const [speed, setSpeed] = useState(24)
+  const [serverIdx, setServerIdx] = useState(0)
+  const [logs, setLogs] = useState<string[]>([])
+  // Randomized package size per visit — 1.3–2.9 GB
+  const [fileMB] = useState(() => Math.round((1.3 + Math.random() * 1.6) * 1024))
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const device = model || 'your GPS device'
@@ -28,19 +43,38 @@ export default function ResultFunnel({ model, country }: { model: string; countr
     return () => { if (timer.current) clearTimeout(timer.current) }
   }, [phase])
 
-  // Progress bar — eases toward each phase target
+  // Rotate "servers" + append log lines during search phase
+  useEffect(() => {
+    if (phase !== 0) return
+    const id = setInterval(() => {
+      setServerIdx((i) => {
+        const next = (i + 1) % SERVERS.length
+        setLogs((l) => [...l.slice(-4), `→ querying ${SERVERS[next]} …`])
+        return next
+      })
+    }, 3200)
+    return () => clearInterval(id)
+  }, [phase])
+
+  // Seed initial logs
+  useEffect(() => {
+    setLogs([
+      `→ initializing map update client for ${device}`,
+      `→ connecting to ${SERVERS[0]} …`,
+      `✓ handshake ok — scanning ${region} map catalog`,
+    ])
+  }, [device, region])
+
+  // Progress bar eases toward each phase target; download simulates file %
   useEffect(() => {
     const target = PHASE_TARGET[phase]
     const id = setInterval(() => {
-      setPct((p) => {
-        if (p >= target) return p
-        const step = phase === 2 ? 0.4 + Math.random() * 0.5 : 1.2
-        return Math.min(target, p + step)
-      })
+      setPct((p) => (p >= target ? p : Math.min(target, p + (phase === 2 ? 0.25 : 0.9) + Math.random() * 0.3)))
       if (phase === 2) {
-        setFilePct((f) => Math.min(96, f + 0.5 + Math.random() * 1.4))
+        setFilePct((f) => Math.min(94, f + 0.35 + Math.random() * 0.5))
+        setSpeed((s) => Math.max(11, Math.min(46, s + (Math.random() - 0.5) * 8)))
       }
-    }, 120)
+    }, 140)
     return () => clearInterval(id)
   }, [phase])
 
@@ -62,6 +96,9 @@ export default function ResultFunnel({ model, country }: { model: string; countr
   }
 
   const failed = phase === 3
+  const downloadedMB = Math.round((filePct / 100) * fileMB)
+  const remainingMB = Math.max(0, fileMB - downloadedMB)
+  const etaSec = speed > 0 ? Math.round(remainingMB / speed) : 0
 
   return (
     <div>
@@ -74,11 +111,11 @@ export default function ResultFunnel({ model, country }: { model: string; countr
         </p>
       </div>
 
-      {/* Stepper */}
+      {/* Stepper + progress */}
       <div className="card" style={{ padding: '1.4rem 1.6rem' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.5rem', marginBottom: '1rem' }}>
           {phaseMeta.map((m, i) => {
-            const state = i < phase ? 'done' : i === phase ? (failed && i === 3 ? 'done' : 'active') : 'todo'
+            const state = i < phase || (i === 3 && failed) ? 'done' : i === phase ? 'active' : 'todo'
             return (
               <div key={m.title} style={{ flex: 1, textAlign: 'center' }}>
                 <div style={{
@@ -96,7 +133,6 @@ export default function ResultFunnel({ model, country }: { model: string; countr
           })}
         </div>
 
-        {/* Continuous progress bar */}
         <div style={{ height: '8px', background: 'var(--bg-soft)', borderRadius: '4px', overflow: 'hidden', border: '1px solid var(--border)' }}>
           <div style={{
             height: '100%',
@@ -106,7 +142,7 @@ export default function ResultFunnel({ model, country }: { model: string; countr
           }} />
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem', color: 'var(--muted)', marginTop: '0.4rem' }}>
-          <span>{phaseMeta[phase]?.title}: {phaseMeta[phase]?.sub}</span>
+          <span>{phaseMeta[Math.min(phase, 3)]?.title}: {phaseMeta[Math.min(phase, 3)]?.sub}</span>
           <span>{Math.round(pct)}%</span>
         </div>
       </div>
@@ -118,6 +154,17 @@ export default function ResultFunnel({ model, country }: { model: string; countr
             <div style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>🔍</div>
             <h2 style={{ marginTop: 0 }}>Searching for latest map updates 2026</h2>
             <p className="muted">Scanning regional map servers for <strong>{device}</strong> — {region} coverage…</p>
+            <div style={{
+              margin: '1rem auto 0', maxWidth: '460px', textAlign: 'left',
+              background: '#0d1f0d', color: '#9fe08a', borderRadius: '8px',
+              padding: '0.8rem 1rem', fontFamily: 'monospace', fontSize: '0.78rem',
+              minHeight: '110px',
+            }}>
+              {logs.map((l, i) => (
+                <div key={i} style={{ opacity: i === logs.length - 1 ? 1 : 0.6, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{l}</div>
+              ))}
+              <div style={{ opacity: 0.9 }}>● active: {SERVERS[serverIdx]}</div>
+            </div>
           </>
         )}
 
@@ -129,11 +176,11 @@ export default function ResultFunnel({ model, country }: { model: string; countr
               {[
                 ['Map package', `${region} Roads & Points of Interest — 2026 edition`],
                 ['Device', device],
-                ['File size', '≈ 2.1 GB'],
+                ['File size', `≈ ${(fileMB / 1024).toFixed(1)} GB`],
                 ['Compatibility', 'Verified for your model'],
               ].map(([k, v]) => (
                 <div key={k} style={{ display: 'flex', gap: '0.75rem', padding: '0.3rem 0', fontSize: '0.92rem' }}>
-                  <span style={{ minWidth: '110px' }}>{k}:</span>
+                  <span className="muted" style={{ minWidth: '110px' }}>{k}:</span>
                   <span>{v}</span>
                 </div>
               ))}
@@ -147,7 +194,7 @@ export default function ResultFunnel({ model, country }: { model: string; countr
             <h2 style={{ marginTop: 0 }}>Downloading map updates for your device</h2>
             <p style={{ fontSize: '1.6rem', fontWeight: 700, color: 'var(--primary)', margin: '0.5rem 0' }}>{Math.round(filePct)}%</p>
             <p className="muted" style={{ fontSize: '0.88rem' }}>
-              {(filePct * 21).toFixed(0)} MB of 2100 MB · {(18 + Math.random() * 14).toFixed(0)} MB/s · please keep this page open
+              {downloadedMB} MB of {fileMB} MB · {speed.toFixed(0)} MB/s · ETA {etaSec}s · keep this page open
             </p>
           </>
         )}
