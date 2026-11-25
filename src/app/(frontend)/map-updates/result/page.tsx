@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import ResultFunnel from './ResultFunnel'
+import AiChat from '../../../../components/AiChat'
 
 export const metadata: Metadata = {
   title: 'Map Update Assistant | GPS Lane',
@@ -17,6 +18,7 @@ export default async function MapUpdateResultPage({
       <div className="container" style={{ maxWidth: '720px' }}>
         <ResultFunnel model={model} country={country} />
       </div>
+      <AiChat context="map_update_funnel" />
     </section>
   )
 }

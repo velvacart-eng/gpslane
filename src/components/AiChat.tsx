@@ -6,7 +6,7 @@ type Msg = { role: 'user' | 'assistant'; content: string }
 
 const QUICK = ['💰 Map update cost', '📱 Is my device supported?', '💬 Talk to a specialist']
 
-export default function AiChat() {
+export default function AiChat({ context }: { context?: string }) {
   const [open, setOpen] = useState(false)
   const [msgs, setMsgs] = useState<Msg[]>([
     { role: 'assistant', content: 'Hi! I\u2019m Lane, the GPS Lane assistant. Ask me anything about GPS map updates or our devices — or tap a shortcut below.' },
@@ -18,7 +18,10 @@ export default function AiChat() {
 
   useEffect(() => {
     const w = window as any
-    w.__gpslaneAiChatOpen = () => setOpen(true)
+    w.__gpslaneAiChatOpen = (opts?: { prefill?: string }) => {
+      setOpen(true)
+      if (opts?.prefill) setInput(opts.prefill)
+    }
     return () => { delete w.__gpslaneAiChatOpen }
   }, [])
 
@@ -42,7 +45,7 @@ export default function AiChat() {
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: next }),
+        body: JSON.stringify({ messages: next, context }),
       })
       const data = await res.json()
       if (!res.ok || !data.reply) throw new Error('fail')

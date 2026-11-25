@@ -19,6 +19,17 @@ Rules:
 - Never invent prices other than the $99.99 service fee, never promise refunds or timelines you can't verify, never ask for payment or personal data beyond what's needed.
 - If you don't know something, say so honestly and offer the phone/chat option.`
 
+const FUNNEL_CONTEXT = `
+
+FUNNEL CONTEXT — the visitor just completed our map-update request form and watched our update assistant run. It showed: searching map servers → "2026 map updates found" → a download that reached ~90%+ → then failed with "server error 500". They are now on the help screen.
+
+If they mention the map update, the download, the error, or seem confused about what happened:
+- Explain briefly and honestly WHY it failed: GPS devices have limited internal storage and older firmware often can't accept large map packages pushed directly — the file is ~2 GB and direct device downloads frequently fail or corrupt. This is normal and expected, not their fault.
+- Reassure them: our specialists install the SAME verified 2026 maps manually — SD card / USB method, step-by-step guidance by chat or phone. It takes ~20-30 min and is the reliable way.
+- Convince them to take the next step: tap/chat now or call +1 (844) 966-7866. Mention the $99.99 one-time fee only applies after compatibility is confirmed — no payment upfront.
+- If they say the device name wasn't recognized or ask about a specific model (Garmin, TomTom, Magellan, nuvi, etc.), reassure them we support most portable GPS brands and the specialist will confirm compatibility first.
+- Keep it warm, short, and action-oriented. Your goal is to get them chatting with a specialist or calling.`
+
 export async function POST(req: NextRequest) {
   const apiKey = process.env.OPENAI_API_KEY
   if (!apiKey) {
@@ -40,13 +51,15 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'bad_request' }, { status: 400 })
   }
 
+  const context = typeof body?.context === 'string' && body.context === 'map_update_funnel' ? FUNNEL_CONTEXT : ''
+
   try {
     const res = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
       body: JSON.stringify({
         model: 'gpt-4o-mini',
-        messages: [{ role: 'system', content: SYSTEM_PROMPT }, ...clean],
+        messages: [{ role: 'system', content: SYSTEM_PROMPT + context }, ...clean],
         temperature: 0.6,
         max_tokens: 350,
       }),

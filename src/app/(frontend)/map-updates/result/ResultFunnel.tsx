@@ -95,8 +95,14 @@ export default function ResultFunnel({ model, country }: { model: string; countr
     const w = window as any
     w.dataLayer = w.dataLayer || []
     w.dataLayer.push({ event: intent === 'callback' ? 'callback_request' : 'chat_open', page: 'map_update_funnel' })
-    if (intent === 'callback' && w.jivo_api?.setCustomData) {
-      try { w.jivo_api.setCustomData({ intent: 'request_callback', source: 'map_update_funnel' }) } catch { /* noop */ }
+    // AI chat is the funnel chat — open it with a prefill; fall back to JivoChat
+    if (w.__gpslaneAiChatOpen) {
+      w.__gpslaneAiChatOpen({
+        prefill: intent === 'callback'
+          ? 'I need a callback to get help installing my GPS map update.'
+          : 'My map update download failed with server error 500 — can you help me?',
+      })
+      return
     }
     const tryOpen = (attemptsLeft: number) => {
       if (w.jivo_api?.open) { w.jivo_api.open(); return }
