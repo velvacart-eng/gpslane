@@ -22,7 +22,7 @@ const phaseMeta = [
   { icon: '🛠️', title: 'Specialist Assist', sub: 'Our team takes over' },
 ]
 
-export default function ResultFunnel({ model, country }: { model: string; country: string }) {
+export default function ResultFunnel({ model, country, chatProvider = 'jivo' }: { model: string; country: string; chatProvider?: 'ai' | 'jivo' }) {
   const [phase, setPhase] = useState(0)
   const [pct, setPct] = useState(0)
   const [filePct, setFilePct] = useState(0)
@@ -82,12 +82,12 @@ export default function ResultFunnel({ model, country }: { model: string; countr
   useEffect(() => {
     const w = window as any
     w.dataLayer = w.dataLayer || []
-    w.dataLayer.push({ event: 'lead_form_submit', form_name: 'map-update' })
+    w.dataLayer.push({ event: 'lead_form_submit', form_name: 'map-update', chat_provider: chatProvider })
     if (phase === 3) {
-      w.dataLayer.push({ event: 'map_update_result', outcome: 'assist_needed' })
-      w.dataLayer.push({ event: 'generate_lead', lead_type: 'map_update_assist' })
+      w.dataLayer.push({ event: 'map_update_result', outcome: 'assist_needed', chat_provider: chatProvider })
+      w.dataLayer.push({ event: 'generate_lead', lead_type: 'map_update_assist', chat_provider: chatProvider })
     }
-  }, [phase])
+  }, [phase, chatProvider])
 
   const [chatFailed, setChatFailed] = useState(false)
 
@@ -95,8 +95,8 @@ export default function ResultFunnel({ model, country }: { model: string; countr
     const w = window as any
     w.dataLayer = w.dataLayer || []
     w.dataLayer.push({ event: intent === 'callback' ? 'callback_request' : 'chat_open', page: 'map_update_funnel' })
-    // AI chat is the funnel chat — open it with a prefill; fall back to JivoChat
-    if (w.__gpslaneAiChatOpen) {
+    // AI path opens Linda with a prefill; Jivo path opens the JivoChat widget
+    if (chatProvider === 'ai' && w.__gpslaneAiChatOpen) {
       w.__gpslaneAiChatOpen({
         prefill: intent === 'callback'
           ? 'I need a callback to get help installing my GPS map update.'

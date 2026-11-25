@@ -34,6 +34,7 @@ const nextConfig: NextConfig = {
       { source: '/frequently-asked-questions-faqs', destination: '/faq', permanent: true },
       { source: '/terms-and-conditions', destination: '/terms', permanent: true },
       { source: '/privacy-policy', destination: '/privacy', permanent: true },
+      { source: '/product', destination: '/shop', permanent: true },
     ]
   },
   images: {

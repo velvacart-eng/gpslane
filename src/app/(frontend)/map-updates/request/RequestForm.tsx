@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useActionState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter, usePathname } from 'next/navigation'
 import { submitMapUpdateRequest, type RequestState } from './actions'
 
 const initial: RequestState = { ok: false, message: '' }
@@ -15,6 +15,7 @@ type Props = {
 
 export default function MapUpdateRequestForm({ compact = false, minimal = false, submitLabel }: Props) {
   const router = useRouter()
+  const pathname = usePathname()
   const [state, formAction, pending] = useActionState(submitMapUpdateRequest, initial)
   useEffect(() => {
     if (!state.ok) return
@@ -29,8 +30,10 @@ export default function MapUpdateRequestForm({ compact = false, minimal = false,
     if (state.deviceModel) p.set('model', state.deviceModel)
     if (state.country) p.set('country', state.country)
     if (state.requestNumber) p.set('req', state.requestNumber)
+    // A/B split: get-started landing = AI chat (Linda), everything else = JivoChat
+    p.set('chat', pathname === '/map-updates/get-started' ? 'ai' : 'jivo')
     router.push(`/map-updates/result?${p.toString()}`)
-  }, [state.ok, state.fullName, state.phone, state.deviceModel, state.country, state.requestNumber, router])
+  }, [state.ok, state.fullName, state.phone, state.deviceModel, state.country, state.requestNumber, router, pathname])
   const label = submitLabel ?? (minimal ? 'Schedule Map Update' : 'Request Map Update')
   return (
     <form action={formAction} className="form-grid">
