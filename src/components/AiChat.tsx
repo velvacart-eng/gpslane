@@ -8,20 +8,23 @@ const QUICK = ['💰 Map update cost', '📱 Is my device supported?', '💬 Tal
 
 type Lead = { fullName?: string; phone?: string; deviceModel?: string; country?: string; requestNumber?: string }
 
-function autoOpener(lead: Lead | null, caseId?: string): string {
+function opener1(lead: Lead | null): string {
   const first = lead?.fullName?.trim().split(/\s+/)[0]
   const device = lead?.deviceModel?.trim() || 'GPS unit'
-  const phone = lead?.phone?.trim()
-  const hi = first ? `Hi ${first}!` : 'Hi!'
-  const id = caseId || lead?.requestNumber || ''
-  return `${hi} I got an alert that the map updates you were trying to install for your ${device} didn't go through — it failed with a server error. The good news: your unit is eligible for automatic lifetime map updates with the latest 2026 maps, but there seems to be a driver/software issue on the device. Is your unit fairly new, and when did you last update the maps?${id ? ` Your case ID is ${id}.` : ''}${phone ? ` Also, is ${phone} still the best number for our specialist to call you? They'll call within about 5 minutes.` : ' A specialist will call you within about 5 minutes — can I confirm the best number?'}`
+  return `Hi ${first || 'there'}! I got an alert that the map updates you were trying to install for your ${device} didn't go through — may I know the error code showing on the screen? It'll help me find the exact issue for you.`
+}
+
+function opener2(lead: Lead | null): string {
+  const first = lead?.fullName?.trim().split(/\s+/)[0]
+  const device = lead?.deviceModel?.trim() || 'your unit'
+  return `Hi ${first || 'there'}, just checking in — I can see the map update failed with a server error on our side. The good news: your ${device} is eligible for automatic lifetime map updates with the latest 2026 maps, but there seems to be a driver/software issue on the device. Is your unit fairly new, and when did you last update the maps?`
 }
 
 function exitOpener(lead: Lead | null, caseId?: string): string {
   const first = lead?.fullName?.trim().split(/\s+/)[0]
   const device = lead?.deviceModel?.trim() || 'your GPS unit'
   const id = caseId || lead?.requestNumber || ''
-  return `Wait — before you go${first ? `, ${first}` : ''}! I can see the updates for ${device} hit an error, but your unit is eligible for the latest 2026 maps and our specialists install them manually in about 20–30 minutes. Can I confirm your name and best number? A specialist will call you within about 5 minutes${id ? ` — just quote case ID ${id}` : ''}.`
+  return `Wait — before you go${first ? `, ${first}` : ''}! I can see the updates for ${device} hit an error, but your unit is eligible for the latest 2026 maps and our specialists install them manually in about 20–30 minutes. Can I grab your name and best number? A specialist will call you within about 5 minutes${id ? ` — just quote case ID ${id}` : ''}.`
 }
 
 export default function AiChat({ context, caseId }: { context?: string; caseId?: string }) {
@@ -37,6 +40,7 @@ export default function AiChat({ context, caseId }: { context?: string; caseId?:
   const listRef = useRef<HTMLDivElement>(null)
   const autoSent = useRef(false)
   const exitSent = useRef(false)
+  const drip2 = useRef<ReturnType<typeof setTimeout> | null>(null)
   const isFunnel = context === 'map_update_funnel'
 
   // Pull the submitted lead (name/phone/device) from sessionStorage — set by the form
@@ -61,18 +65,24 @@ export default function AiChat({ context, caseId }: { context?: string; caseId?:
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' })
   }, [msgs, busy])
 
-  // Proactive approach — funnel visitors get Linda's opener ~8s after the error screen
+  // Proactive drip — opener1 at ~8s (asks error code), opener2 at ~18s if still no reply
   useEffect(() => {
     if (!isFunnel || autoSent.current) return
-    const t = setTimeout(() => {
+    const t1 = setTimeout(() => {
       if (userReplied || autoSent.current) return
       autoSent.current = true
-      setMsgs((m) => [...m, { role: 'assistant', content: autoOpener(lead, caseId) }])
+      setMsgs((m) => [...m, { role: 'assistant', content: opener1(lead) }])
       setOpen(true)
       ;(window as any).dataLayer?.push({ event: 'ai_chat_proactive_open' })
+      drip2.current = setTimeout(() => {
+        setUserReplied((r) => {
+          if (!r) setMsgs((m) => [...m, { role: 'assistant', content: opener2(lead) }])
+          return r
+        })
+      }, 10000)
     }, 8000)
-    return () => clearTimeout(t)
-  }, [isFunnel, userReplied, lead, caseId])
+    return () => { clearTimeout(t1); if (drip2.current) clearTimeout(drip2.current) }
+  }, [isFunnel, userReplied, lead])
 
   // Exit intent — stop leavers, open chat with the callback pitch
   useEffect(() => {
