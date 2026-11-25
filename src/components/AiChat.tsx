@@ -6,10 +6,10 @@ type Msg = { role: 'user' | 'assistant'; content: string }
 
 const QUICK = ['💰 Map update cost', '📱 Is my device supported?', '💬 Talk to a specialist']
 
-export default function AiChat({ context }: { context?: string }) {
+export default function AiChat({ context, caseId }: { context?: string; caseId?: string }) {
   const [open, setOpen] = useState(false)
   const [msgs, setMsgs] = useState<Msg[]>([
-    { role: 'assistant', content: 'Hi! I\u2019m Lane, the GPS Lane assistant. Ask me anything about GPS map updates or our devices — or tap a shortcut below.' },
+    { role: 'assistant', content: 'Hi there! I\u2019m Linda from GPS Lane support. How can I help you today?' },
   ])
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
@@ -34,7 +34,7 @@ export default function AiChat({ context }: { context?: string }) {
     if (!t || busy) return
     if (t === '💬 Talk to a specialist') {
       setMsgs((m) => [...m, { role: 'user', content: t }])
-      setMsgs((m) => [...m, { role: 'assistant', content: 'A GPS specialist can help right away — call +1 (844) 966-7866 (Mon–Sat 9 AM – 7 PM PT) or use the live chat option. Is there anything else I can answer?' }])
+      setMsgs((m) => [...m, { role: 'assistant', content: 'I\u2019d be happy to connect you with a specialist! A GPS Lane expert will call you — usually within about 5 minutes. May I have your name and the best number to reach you?' }])
       return
     }
     const next = [...msgs, { role: 'user' as const, content: t }]
@@ -45,7 +45,7 @@ export default function AiChat({ context }: { context?: string }) {
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: next, context }),
+        body: JSON.stringify({ messages: next, context, caseId }),
       })
       const data = await res.json()
       if (!res.ok || !data.reply) throw new Error('fail')
@@ -70,7 +70,7 @@ export default function AiChat({ context }: { context?: string }) {
         }}>
           <div style={{ background: 'var(--primary)', color: '#fff', padding: '0.8rem 1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div>
-              <strong>Lane · GPS Assistant</strong>
+              <strong>Linda · GPS Lane Support</strong>
               <div style={{ fontSize: '0.75rem', opacity: 0.9 }}>Usually replies instantly</div>
             </div>
             <button onClick={() => setOpen(false)} aria-label="Close chat" style={{ background: 'none', border: 'none', color: '#fff', fontSize: '1.2rem', cursor: 'pointer' }}>✕</button>
@@ -86,7 +86,7 @@ export default function AiChat({ context }: { context?: string }) {
                 whiteSpace: 'pre-wrap',
               }}>{m.content}</div>
             ))}
-            {busy && <div style={{ alignSelf: 'flex-start', color: 'var(--muted)', fontSize: '0.85rem', padding: '0.3rem 0.6rem' }}>Lane is typing…</div>}
+            {busy && <div style={{ alignSelf: 'flex-start', color: 'var(--muted)', fontSize: '0.85rem', padding: '0.3rem 0.6rem' }}>Linda is typing…</div>}
           </div>
           <div style={{ padding: '0.5rem 0.9rem', display: 'flex', gap: '0.4rem', flexWrap: 'wrap', borderTop: '1px solid var(--border)' }}>
             {QUICK.map((q) => (
