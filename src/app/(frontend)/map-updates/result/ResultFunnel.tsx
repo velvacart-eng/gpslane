@@ -163,7 +163,6 @@ export default function ResultFunnel({ model, country }: { model: string; countr
             <div className="notice" style={{ textAlign: 'left', margin: '0 auto 1.25rem', maxWidth: '480px' }}>
               Chat with us now and a specialist will walk you through the install step-by-step —
               or leave your number and <strong>a specialist will call you</strong> to provide the updates.
-              Service fee: <strong>$99.99 one-time</strong>, only after compatibility is confirmed.
             </div>
             <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center', flexWrap: 'wrap' }}>
               <button type="button" className="btn btn-primary" onClick={openChat}>
