@@ -68,6 +68,18 @@ export default function MapUpdateRequestForm({ compact = false, minimal = false,
         <button type="submit" className="btn btn-primary" disabled={pending}>
           {pending ? 'Submitting…' : label}
         </button>
+        <p className="muted" style={{ fontSize: '0.82rem', margin: '0.6rem 0 0', textAlign: 'center' }}>
+          🔒 No payment now — a technician calls you to confirm first.
+        </p>
+        <p className="muted" style={{ fontSize: '0.82rem', margin: '0.3rem 0 0', textAlign: 'center' }}>
+          Rather chat?{' '}
+          <a href="#" onClick={(e) => {
+            e.preventDefault()
+            const w = window as any
+            if (w.jivo_api?.open) w.jivo_api.open()
+            else w.__gpslaneAiChatOpen?.()
+          }}>Talk to a GPS specialist →</a>
+        </p>
       </div>
       {!compact ? (
         <p className="muted" style={{ fontSize: '0.85rem', margin: 0 }}>

@@ -1,0 +1,111 @@
+'use client'
+
+import { useEffect, useRef, useState } from 'react'
+
+type Msg = { role: 'user' | 'assistant'; content: string }
+
+const QUICK = ['💰 Map update cost', '📱 Is my device supported?', '💬 Talk to a specialist']
+
+export default function AiChat() {
+  const [open, setOpen] = useState(false)
+  const [msgs, setMsgs] = useState<Msg[]>([
+    { role: 'assistant', content: 'Hi! I\u2019m Lane, the GPS Lane assistant. Ask me anything about GPS map updates or our devices — or tap a shortcut below.' },
+  ])
+  const [input, setInput] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const listRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const w = window as any
+    w.__gpslaneAiChatOpen = () => setOpen(true)
+    return () => { delete w.__gpslaneAiChatOpen }
+  }, [])
+
+  useEffect(() => {
+    listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' })
+  }, [msgs, busy])
+
+  const send = async (text: string) => {
+    const t = text.trim()
+    if (!t || busy) return
+    if (t === '💬 Talk to a specialist') {
+      setMsgs((m) => [...m, { role: 'user', content: t }])
+      setMsgs((m) => [...m, { role: 'assistant', content: 'A GPS specialist can help right away — call +1 (844) 966-7866 (Mon–Sat 9 AM – 7 PM PT) or use the live chat option. Is there anything else I can answer?' }])
+      return
+    }
+    const next = [...msgs, { role: 'user' as const, content: t }]
+    setMsgs(next)
+    setInput('')
+    setBusy(true)
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: next }),
+      })
+      const data = await res.json()
+      if (!res.ok || !data.reply) throw new Error('fail')
+      setMsgs((m) => [...m, { role: 'assistant', content: data.reply }])
+      setFailed(false)
+    } catch {
+      setFailed(true)
+      setMsgs((m) => [...m, { role: 'assistant', content: 'Sorry, I\u2019m having trouble right now. You can reach a specialist at +1 (844) 966-7866 or email info@gpslane.com.' }])
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <>
+      {open && (
+        <div style={{
+          position: 'fixed', bottom: '5.5rem', right: '1rem', zIndex: 9998,
+          width: 'min(360px, calc(100vw - 2rem))', height: 'min(520px, calc(100vh - 8rem))',
+          background: '#fff', borderRadius: '14px', boxShadow: '0 12px 40px rgba(0,0,0,0.25)',
+          display: 'flex', flexDirection: 'column', overflow: 'hidden', border: '1px solid var(--border)',
+        }}>
+          <div style={{ background: 'var(--primary)', color: '#fff', padding: '0.8rem 1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div>
+              <strong>Lane · GPS Assistant</strong>
+              <div style={{ fontSize: '0.75rem', opacity: 0.9 }}>Usually replies instantly</div>
+            </div>
+            <button onClick={() => setOpen(false)} aria-label="Close chat" style={{ background: 'none', border: 'none', color: '#fff', fontSize: '1.2rem', cursor: 'pointer' }}>✕</button>
+          </div>
+          <div ref={listRef} style={{ flex: 1, overflowY: 'auto', padding: '0.9rem', display: 'flex', flexDirection: 'column', gap: '0.6rem', background: 'var(--bg-soft)' }}>
+            {msgs.map((m, i) => (
+              <div key={i} style={{
+                alignSelf: m.role === 'user' ? 'flex-end' : 'flex-start',
+                maxWidth: '85%', padding: '0.55rem 0.8rem', borderRadius: '12px',
+                background: m.role === 'user' ? 'var(--primary)' : '#fff',
+                color: m.role === 'user' ? '#fff' : 'inherit',
+                fontSize: '0.9rem', lineHeight: 1.45, border: m.role === 'user' ? 'none' : '1px solid var(--border)',
+                whiteSpace: 'pre-wrap',
+              }}>{m.content}</div>
+            ))}
+            {busy && <div style={{ alignSelf: 'flex-start', color: 'var(--muted)', fontSize: '0.85rem', padding: '0.3rem 0.6rem' }}>Lane is typing…</div>}
+          </div>
+          <div style={{ padding: '0.5rem 0.9rem', display: 'flex', gap: '0.4rem', flexWrap: 'wrap', borderTop: '1px solid var(--border)' }}>
+            {QUICK.map((q) => (
+              <button key={q} onClick={() => send(q)} disabled={busy}
+                style={{ fontSize: '0.75rem', padding: '0.3rem 0.6rem', borderRadius: '999px', border: '1px solid var(--primary)', color: 'var(--primary)', background: '#fff', cursor: 'pointer' }}>{q}</button>
+            ))}
+          </div>
+          <form onSubmit={(e) => { e.preventDefault(); send(input) }} style={{ display: 'flex', gap: '0.5rem', padding: '0.7rem', borderTop: '1px solid var(--border)' }}>
+            <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Type your question…" disabled={busy}
+              style={{ flex: 1, border: '1px solid var(--border)', borderRadius: '8px', padding: '0.55rem 0.75rem', fontSize: '0.9rem' }} />
+            <button type="submit" disabled={busy || !input.trim()} className="btn btn-primary" style={{ padding: '0.55rem 1rem' }}>Send</button>
+          </form>
+        </div>
+      )}
+      <button onClick={() => { setOpen((o) => !o); (window as any).dataLayer?.push({ event: 'ai_chat_toggle', open: !open }) }}
+        aria-label="Open GPS Lane assistant"
+        style={{
+          position: 'fixed', bottom: '1.4rem', right: '1.4rem', zIndex: 9999,
+          width: '58px', height: '58px', borderRadius: '50%', border: 'none', cursor: 'pointer',
+          background: 'var(--primary)', color: '#fff', fontSize: '1.5rem',
+          boxShadow: '0 8px 24px rgba(0,0,0,0.3)',
+        }}>💬</button>
+    </>
+  )
+}

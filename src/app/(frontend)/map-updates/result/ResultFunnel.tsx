@@ -159,6 +159,13 @@ export default function ResultFunnel({ model, country }: { model: string; countr
         </div>
       </div>
 
+      {!failed && (
+        <p className="muted" style={{ textAlign: 'center', fontSize: '0.85rem', marginTop: '1rem' }}>
+          Having trouble waiting?{' '}
+          <a href="#" onClick={(e) => { e.preventDefault(); openChat('chat') }}>Chat with a specialist now →</a>
+        </p>
+      )}
+
       {/* Phase content */}
       <div className="card" style={{ padding: '1.8rem', marginTop: '1rem', textAlign: 'center' }}>
         {phase === 0 && (
