@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { getVisitorId } from '@/lib/visitor-id'
 
 // ~45s total: 20s searching (rotating servers) → 5s found → 20s downloading → error 500 → assist
 const PHASE_MS = [20000, 5000, 20000]
@@ -90,6 +91,49 @@ export default function ResultFunnel({ model, country, chatProvider = 'jivo', de
   }, [phase, chatProvider])
 
   const [chatFailed, setChatFailed] = useState(false)
+  const [agentPing, setAgentPing] = useState('')
+  const adminSeen = useRef(0)
+  const visitorId = useRef(getVisitorId()).current
+
+  // Register this lead in the live-chat console the moment they land —
+  // gives the admin instant sound/popup + full visitor profile. For the
+  // Jivo path we also heartbeat so "online" status stays accurate and
+  // surface agent messages (admin replies) as a popup that opens Jivo.
+  useEffect(() => {
+    let lead: any = {}
+    try { lead = JSON.parse(sessionStorage.getItem('gpslaneLead') || '{}') } catch { /* noop */ }
+    const caseId = new URLSearchParams(window.location.search).get('req') || lead.requestNumber || ''
+    const post = (op: string, extra: any = {}) => fetch('/api/chat-session', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ op, visitorId, lead, caseId, page: window.location.pathname + window.location.search, deviceType, ...extra }),
+    }).catch(() => {})
+    post('init')
+
+    const onHide = () => {
+      navigator.sendBeacon?.('/api/chat-session', new Blob([JSON.stringify({ op: 'end', visitorId, caseId })], { type: 'application/json' }))
+    }
+    window.addEventListener('pagehide', onHide)
+
+    if (chatProvider === 'ai') return () => window.removeEventListener('pagehide', onHide) // AiChat handles heartbeat + agent messages
+
+    const t = setInterval(async () => {
+      try {
+        const res = await fetch('/api/chat-session', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ op: 'poll', visitorId }),
+        })
+        const data = await res.json()
+        const admins: { content: string }[] = data.adminMessages || []
+        if (admins.length > adminSeen.current) {
+          adminSeen.current = admins.length
+          setAgentPing(admins[admins.length - 1].content)
+        }
+      } catch { /* best-effort */ }
+    }, 10000)
+    return () => { clearInterval(t); window.removeEventListener('pagehide', onHide) }
+  }, [chatProvider, deviceType, visitorId])
 
   const openChat = (intent: 'chat' | 'callback' = 'chat') => {
     const w = window as any
@@ -269,6 +313,29 @@ export default function ResultFunnel({ model, country, chatProvider = 'jivo', de
           Prefer email? <a href="mailto:info@gpslane.com">info@gpslane.com</a> · DIY guide:{' '}
           <a href="/how-to-update-gps-maps-diy-guide">how to update GPS maps yourself</a>
         </p>
+      )}
+
+      {/* Specialist message popup — admin replied while visitor is on Jivo path */}
+      {agentPing && chatProvider === 'jivo' && (
+        <div style={{
+          position: 'fixed', bottom: '1.25rem', right: '1.25rem', zIndex: 9999,
+          background: '#111c30', color: '#e2e8f0', border: '1px solid #334155',
+          borderRadius: '14px', padding: '1rem 1.1rem', maxWidth: '330px',
+          boxShadow: '0 12px 40px rgba(0,0,0,0.45)',
+        }}>
+          <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#93c5fd', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '0.35rem' }}>
+            💬 GPS Lane specialist
+          </div>
+          <div style={{ fontSize: '0.88rem', lineHeight: 1.45, marginBottom: '0.7rem' }}>{agentPing}</div>
+          <div style={{ display: 'flex', gap: '0.5rem' }}>
+            <button type="button" className="btn btn-primary" style={{ padding: '0.45rem 0.9rem', fontSize: '0.82rem' }} onClick={() => { setAgentPing(''); openChat('chat') }}>
+              Open live chat
+            </button>
+            <button type="button" className="btn" style={{ padding: '0.45rem 0.8rem', fontSize: '0.82rem' }} onClick={() => setAgentPing('')}>
+              Dismiss
+            </button>
+          </div>
+        </div>
       )}
     </div>
   )

@@ -58,9 +58,11 @@ export default function LiveChats({ agentName }: { agentName: string }) {
   const [tags, setTags] = useState('')
   const [savingMeta, setSavingMeta] = useState(false)
   const [showMeta, setShowMeta] = useState(false)
+  const [toasts, setToasts] = useState<{ id: number; title: string; body: string; visitorId: string }[]>([])
   const listRef = useRef<HTMLDivElement>(null)
   const audioRef = useRef<AudioContext | null>(null)
   const knownIds = useRef<Set<string>>(new Set())
+  const firstLoad = useRef(true)
   const msgCounts = useRef<Map<string, number>>(new Map())
   const readCounts = useRef<Map<string, number>>(new Map())
   const selectedRef = useRef<Session | null>(null)
@@ -114,24 +116,45 @@ export default function LiveChats({ agentName }: { agentName: string }) {
       setStats(data.stats || null)
       if (Array.isArray(data.canned)) setCanned(data.canned)
 
-      const alerts: { kind: 'new' | 'msg'; name: string }[] = []
+      const alerts: { kind: 'new' | 'msg'; name: string; s: Session }[] = []
       for (const s of list) {
         const total = (s.messages || []).length
         const prevTotal = msgCounts.current.get(s.visitorId)
         const isNew = !knownIds.current.has(s.visitorId)
-        if (isNew) alerts.push({ kind: 'new', name: s.fullName || 'A visitor' })
-        else if (prevTotal !== undefined && total > prevTotal) {
-          const last = s.messages?.[s.messages.length - 1]
-          if (last?.sender === 'visitor') alerts.push({ kind: 'msg', name: s.fullName || 'A visitor' })
+        // Only alert for genuinely new activity — skip the initial snapshot
+        if (!firstLoad.current) {
+          if (isNew) alerts.push({ kind: 'new', name: s.fullName || 'A visitor', s })
+          else if (prevTotal !== undefined && total > prevTotal) {
+            const last = s.messages?.[s.messages.length - 1]
+            if (last?.sender === 'visitor') alerts.push({ kind: 'msg', name: s.fullName || 'A visitor', s })
+          }
         }
         msgCounts.current.set(s.visitorId, total)
         knownIds.current.add(s.visitorId)
       }
+      firstLoad.current = false
       if (alerts.length && soundOnRef.current) {
         alerts.forEach((a, i) => setTimeout(() => beep(a.kind), i * 250))
       }
       for (const a of alerts.slice(0, 3)) {
-        desktopNotify('GPS Lane chat', a.kind === 'new' ? `${a.name} just opened the chat` : `${a.name} sent a new message`)
+        const isLead = a.s.page?.includes('/map-updates/result')
+        desktopNotify(
+          a.kind === 'new' ? (isLead ? '🛰️ New map-update lead!' : 'GPS Lane chat') : 'GPS Lane chat',
+          a.kind === 'new'
+            ? `${a.name} just landed${isLead ? ' on the result page' : ' — opened chat'}${a.s.deviceModel ? ` · ${a.s.deviceModel}` : ''}`
+            : `${a.name} sent a new message`,
+        )
+        // In-app popup toast — visible even when the tab is focused
+        const toastId = Date.now() + Math.random()
+        setToasts((t) => [...t.slice(-2), {
+          id: toastId,
+          title: a.kind === 'new' ? `🔔 ${a.name}` : `💬 ${a.name}`,
+          body: a.kind === 'new'
+            ? `New visitor${a.s.deviceModel ? ` · ${a.s.deviceModel}` : ''}${a.s.city ? ` · ${a.s.city}` : ''} — click to open chat`
+            : (a.s.lastMessage || 'sent a message'),
+          visitorId: a.s.visitorId,
+        }])
+        setTimeout(() => setToasts((t) => t.filter((x) => x.id !== toastId)), 12000)
       }
 
       setUnread(() => {
@@ -433,6 +456,28 @@ export default function LiveChats({ agentName }: { agentName: string }) {
             </>
           )}
         </main>
+      </div>
+
+      {/* Popup toasts — bottom-right, click to jump to the conversation */}
+      <div style={{ position: 'fixed', bottom: '1rem', right: '1rem', display: 'flex', flexDirection: 'column', gap: '0.5rem', zIndex: 50, maxWidth: '340px' }}>
+        {toasts.map((t) => (
+          <button
+            key={t.id}
+            onClick={() => {
+              const s = sessions.find((x) => x.visitorId === t.visitorId)
+              if (s) selectSession(s)
+              setToasts((x) => x.filter((y) => y.id !== t.id))
+            }}
+            style={{
+              background: '#1e293b', border: '1px solid #334155', borderLeft: '3px solid #22c55e',
+              borderRadius: '10px', padding: '0.7rem 0.9rem', textAlign: 'left', cursor: 'pointer',
+              color: '#e2e8f0', boxShadow: '0 8px 24px rgba(0,0,0,0.5)',
+            }}
+          >
+            <div style={{ fontWeight: 700, fontSize: '0.85rem' }}>{t.title}</div>
+            <div style={{ fontSize: '0.78rem', color: '#94a3b8', marginTop: '0.2rem' }}>{t.body}</div>
+          </button>
+        ))}
       </div>
     </div>
   )

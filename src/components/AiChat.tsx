@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { getVisitorId } from '@/lib/visitor-id'
 
 type Msg = { role: 'user' | 'assistant'; content: string; tag?: string; at?: string }
 
@@ -10,18 +11,6 @@ function fmtTime(iso?: string): string {
   return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
 }
 
-function getVisitorId(): string {
-  try {
-    let id = sessionStorage.getItem('gpslaneChatVisitor')
-    if (!id) {
-      id = crypto.randomUUID()
-      sessionStorage.setItem('gpslaneChatVisitor', id)
-    }
-    return id
-  } catch {
-    return 'anon-' + Math.random().toString(36).slice(2)
-  }
-}
 
 const QUICK = ['💰 Map update cost', '📱 Is my device supported?', '💬 Talk to a specialist']
 
