@@ -17,11 +17,16 @@ function rateLimited(ip: string): boolean {
 
 /** Pacific-time business hours: Mon–Sat 9 AM – 7 PM PT */
 function businessStatus(): string {
-  const pt = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Los_Angeles' }))
-  const day = pt.getDay() // 0 Sun … 6 Sat
-  const h = pt.getHours()
-  const open = day >= 1 && day <= 6 && h >= 9 && h < 19
-  return open
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Los_Angeles',
+    weekday: 'short',
+    hour: 'numeric',
+    hour12: false,
+  }).formatToParts(new Date())
+  const weekday = parts.find((p) => p.type === 'weekday')?.value || ''
+  const hour = parseInt(parts.find((p) => p.type === 'hour')?.value || '0', 10) % 24
+  const isOpen = weekday !== 'Sun' && hour >= 9 && hour < 19
+  return isOpen
     ? 'The support team is currently ONLINE (business hours).'
     : 'The support team is currently OFFLINE (outside Mon–Sat 9 AM–7 PM Pacific). If they ask about the callback, say a specialist will call first thing next business morning.'
 }
