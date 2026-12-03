@@ -1,6 +1,9 @@
 import type { Metadata } from 'next'
 import MapUpdateRequestForm from '../request/RequestForm'
 import AiChat from '../../../../components/AiChat'
+import { getChatSettings } from '@/lib/storefront'
+
+export const revalidate = 60
 
 export const metadata: Metadata = {
   title: 'GPS Map Updates — Free Compatibility Check | GPS Lane',
@@ -8,7 +11,8 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 }
 
-export default function GetStartedPage() {
+export default async function GetStartedPage() {
+  const chatSettings = await getChatSettings()
   return (
     <section style={{ padding: '2rem 0 3rem', minHeight: 'calc(100svh - 64px)', display: 'flex', flexDirection: 'column', background: 'linear-gradient(180deg, #f4faf0 0%, #ffffff 55%)' }}>
       <div className="container" style={{ maxWidth: '620px', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', margin: '0 auto', width: '100%' }}>
@@ -37,7 +41,7 @@ export default function GetStartedPage() {
           <span>🔒 No payment upfront</span>
         </div>
       </div>
-      <AiChat />
+      <AiChat settings={chatSettings} />
     </section>
   )
 }

@@ -41,6 +41,7 @@ export async function GET(req: NextRequest) {
     agentMode: d.agentMode,
     lastSeenAt: d.lastSeenAt,
     online: d.lastSeenAt ? now - new Date(d.lastSeenAt).getTime() < 45000 : false,
+    typing: d.typingAt ? now - new Date(d.typingAt).getTime() < 8000 : false,
     messageCount: Array.isArray(d.messages) ? d.messages.length : 0,
     lastMessage: Array.isArray(d.messages) && d.messages.length ? d.messages[d.messages.length - 1]?.content?.slice(0, 80) : '',
     messages: d.messages,

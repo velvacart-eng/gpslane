@@ -53,6 +53,7 @@ export const ChatSessions: CollectionConfig = {
       admin: { description: 'Human agent took over — Linda pauses replying' },
     },
     { name: 'lastSeenAt', type: 'date', admin: { description: 'Updated on every visitor poll — presence signal' } },
+    { name: 'typingAt', type: 'date', admin: { description: 'Last time the visitor typed — drives the typing indicator', readOnly: true } },
 
     // Transcript — sender: visitor | linda | admin
     {

@@ -36,6 +36,7 @@ export async function POST(req: NextRequest) {
   // ---- POLL: heartbeat + fetch agent messages ----
   if (op === 'poll') {
     if (!existing) return NextResponse.json({ ok: true, agentMode: false, adminMessages: [] })
+    const typing = existing.typingAt ? Date.now() - new Date(existing.typingAt).getTime() < 8000 : false
     await payload.update({
       collection: COLLECTION,
       id: existing.id,
@@ -44,7 +45,19 @@ export async function POST(req: NextRequest) {
     const adminMessages = (existing.messages || [])
       .filter((m: any) => m?.sender === 'admin')
       .map((m: any) => ({ content: m.content, at: m.at }))
-    return NextResponse.json({ ok: true, agentMode: Boolean(existing.agentMode), adminMessages })
+    return NextResponse.json({ ok: true, agentMode: Boolean(existing.agentMode), typing, adminMessages })
+  }
+
+  // ---- TYPE: visitor is typing (throttled client-side) ----
+  if (op === 'type') {
+    if (existing) {
+      await payload.update({
+        collection: COLLECTION,
+        id: existing.id,
+        data: { typingAt: new Date().toISOString() },
+      })
+    }
+    return NextResponse.json({ ok: true })
   }
 
   // ---- INIT: create/update visitor meta once ----

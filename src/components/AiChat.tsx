@@ -40,10 +40,23 @@ function exitOpener(lead: Lead | null, caseId?: string): string {
   return `Wait — before you go${first ? `, ${first}` : ''}! I can see the updates for ${device} hit an error, but your unit is eligible for the latest 2026 maps and our specialists install them manually in about 20–30 minutes. Can I grab your name and best number? A specialist will call you within about 5 minutes${id ? ` — just quote case ID ${id}` : ''}.`
 }
 
-export default function AiChat({ context, caseId, deviceType, ip }: { context?: string; caseId?: string; deviceType?: string; ip?: string }) {
+type ChatSettings = {
+  position?: string | null
+  primaryColor?: string | null
+  headerTitle?: string | null
+  headerSubtitle?: string | null
+  welcomeMessage?: string | null
+  agentName?: string | null
+}
+
+export default function AiChat({ context, caseId, deviceType, ip, settings }: { context?: string; caseId?: string; deviceType?: string; ip?: string; settings?: ChatSettings }) {
+  const agentName = settings?.agentName || 'Linda'
+  const color = settings?.primaryColor || 'var(--primary)'
+  const side = settings?.position === 'left' ? 'left' : 'right'
+  const sideStyle = side === 'left' ? { left: '1rem' } : { right: '1rem' }
   const [open, setOpen] = useState(false)
   const [msgs, setMsgs] = useState<Msg[]>([
-    { role: 'assistant', content: 'Hi there! I\u2019m Linda from GPS Lane support. How can I help you today?' },
+    { role: 'assistant', content: settings?.welcomeMessage || 'Hi there! I\u2019m Linda from GPS Lane support. How can I help you today?' },
   ])
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
@@ -59,6 +72,18 @@ export default function AiChat({ context, caseId, deviceType, ip }: { context?: 
   const isFunnel = context === 'map_update_funnel'
   const visitorId = useRef(getVisitorId()).current
   const sentCount = useRef(0)
+  const lastTypePing = useRef(0)
+
+  const pingTyping = () => {
+    const now = Date.now()
+    if (now - lastTypePing.current < 3000) return
+    lastTypePing.current = now
+    fetch('/api/chat-session', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ op: 'type', visitorId }),
+    }).catch(() => {})
+  }
   const adminSeen = useRef(0)
   const agentModeRef = useRef(false)
   const agentNoteShown = useRef(false)
@@ -257,15 +282,15 @@ export default function AiChat({ context, caseId, deviceType, ip }: { context?: 
     <>
       {open && (
         <div style={{
-          position: 'fixed', bottom: '5.5rem', right: '1rem', zIndex: 9998,
+          position: 'fixed', bottom: '5.5rem', ...sideStyle, zIndex: 9998,
           width: 'min(360px, calc(100vw - 2rem))', height: 'min(520px, calc(100vh - 8rem))',
           background: '#fff', borderRadius: '14px', boxShadow: '0 12px 40px rgba(0,0,0,0.25)',
           display: 'flex', flexDirection: 'column', overflow: 'hidden', border: '1px solid var(--border)',
         }}>
-          <div style={{ background: 'var(--primary)', color: '#fff', padding: '0.8rem 1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div style={{ background: color, color: '#fff', padding: '0.8rem 1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div>
-              <strong>Linda · GPS Lane Support</strong>
-              <div style={{ fontSize: '0.75rem', opacity: 0.9 }}>Usually replies instantly</div>
+              <strong>{agentName} · {settings?.headerTitle || 'GPS Lane Support'}</strong>
+              <div style={{ fontSize: '0.75rem', opacity: 0.9 }}>{settings?.headerSubtitle || 'We typically reply instantly'}</div>
             </div>
             <button onClick={() => setOpen(false)} aria-label="Close chat" style={{ background: 'none', border: 'none', color: '#fff', fontSize: '1.2rem', cursor: 'pointer' }}>✕</button>
           </div>
@@ -274,7 +299,7 @@ export default function AiChat({ context, caseId, deviceType, ip }: { context?: 
               <div key={i} style={{
                 alignSelf: m.role === 'user' ? 'flex-end' : 'flex-start',
                 maxWidth: '85%', padding: '0.55rem 0.8rem', borderRadius: '12px',
-                background: m.role === 'user' ? 'var(--primary)' : '#fff',
+                background: m.role === 'user' ? color : '#fff',
                 color: m.role === 'user' ? '#fff' : 'inherit',
                 fontSize: '0.9rem', lineHeight: 1.45, border: m.role === 'user' ? 'none' : '1px solid var(--border)',
                 whiteSpace: 'pre-wrap',
@@ -283,27 +308,27 @@ export default function AiChat({ context, caseId, deviceType, ip }: { context?: 
                 {m.content}
               </div>
             ))}
-            {busy && <div style={{ alignSelf: 'flex-start', color: 'var(--muted)', fontSize: '0.85rem', padding: '0.3rem 0.6rem' }}>Linda is typing…</div>}
+            {busy && <div style={{ alignSelf: 'flex-start', color: 'var(--muted)', fontSize: '0.85rem', padding: '0.3rem 0.6rem' }}>{agentName} is typing…</div>}
           </div>
           <div style={{ padding: '0.5rem 0.9rem', display: 'flex', gap: '0.4rem', flexWrap: 'wrap', borderTop: '1px solid var(--border)' }}>
             {QUICK.map((q) => (
               <button key={q} onClick={() => send(q)} disabled={busy}
-                style={{ fontSize: '0.75rem', padding: '0.3rem 0.6rem', borderRadius: '999px', border: '1px solid var(--primary)', color: 'var(--primary)', background: '#fff', cursor: 'pointer' }}>{q}</button>
+                style={{ fontSize: '0.75rem', padding: '0.3rem 0.6rem', borderRadius: '999px', border: `1px solid ${color}`, color, background: '#fff', cursor: 'pointer' }}>{q}</button>
             ))}
           </div>
           <form onSubmit={(e) => { e.preventDefault(); send(input) }} style={{ display: 'flex', gap: '0.5rem', padding: '0.7rem', borderTop: '1px solid var(--border)' }}>
-            <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Type your question…" disabled={busy}
+            <input value={input} onChange={(e) => { setInput(e.target.value); if (e.target.value) pingTyping() }} placeholder="Type your question…" disabled={busy}
               style={{ flex: 1, border: '1px solid var(--border)', borderRadius: '8px', padding: '0.55rem 0.75rem', fontSize: '0.9rem' }} />
-            <button type="submit" disabled={busy || !input.trim()} className="btn btn-primary" style={{ padding: '0.55rem 1rem' }}>Send</button>
+            <button type="submit" disabled={busy || !input.trim()} className="btn btn-primary" style={{ padding: '0.55rem 1rem', background: color, borderColor: color }}>Send</button>
           </form>
         </div>
       )}
       <button onClick={() => { setOpen((o) => !o); (window as any).dataLayer?.push({ event: 'ai_chat_toggle', open: !open }) }}
         aria-label="Open GPS Lane assistant"
         style={{
-          position: 'fixed', bottom: '1.4rem', right: '1.4rem', zIndex: 9999,
+          position: 'fixed', bottom: '1.4rem', ...sideStyle, zIndex: 9999,
           width: '58px', height: '58px', borderRadius: '50%', border: 'none', cursor: 'pointer',
-          background: 'var(--primary)', color: '#fff', fontSize: '1.5rem',
+          background: color, color: '#fff', fontSize: '1.5rem',
           boxShadow: '0 8px 24px rgba(0,0,0,0.3)',
         }}>💬</button>
     </>

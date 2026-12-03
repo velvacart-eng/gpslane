@@ -12,6 +12,7 @@ import { Categories } from './collections/Categories'
 import { ChatSessions } from './collections/ChatSessions'
 import { CompatibilityRules } from './collections/CompatibilityRules'
 import { PricingSettings } from './globals/PricingSettings'
+import { ChatSettings } from './globals/ChatSettings'
 import { InventoryLevels } from './collections/InventoryLevels'
 import { ContactMessages } from './collections/ContactMessages'
 import { Customers } from './collections/Customers'
@@ -60,7 +61,7 @@ export default buildConfig({
     Customers,
     Reviews,
   ],
-  globals: [PricingSettings],
+  globals: [PricingSettings, ChatSettings],
   editor: lexicalEditor(),
   ...(process.env.RESEND_API_KEY
     ? {

@@ -125,9 +125,11 @@ export interface Config {
   fallbackLocale: ('false' | 'none' | 'null') | false | null | 'en' | 'en'[];
   globals: {
     'pricing-settings': PricingSetting;
+    'chat-settings': ChatSetting;
   };
   globalsSelect: {
     'pricing-settings': PricingSettingsSelect<false> | PricingSettingsSelect<true>;
+    'chat-settings': ChatSettingsSelect<false> | ChatSettingsSelect<true>;
   };
   locale: 'en';
   widgets: {
@@ -334,6 +336,10 @@ export interface ChatSession {
    * Updated on every visitor poll — presence signal
    */
   lastSeenAt?: string | null;
+  /**
+   * Last time the visitor typed — drives the typing indicator
+   */
+  typingAt?: string | null;
   messages?:
     | {
         sender: 'visitor' | 'linda' | 'admin';
@@ -1330,6 +1336,7 @@ export interface ChatSessionsSelect<T extends boolean = true> {
   status?: T;
   agentMode?: T;
   lastSeenAt?: T;
+  typingAt?: T;
   messages?:
     | T
     | {
@@ -1844,6 +1851,33 @@ export interface PricingSetting {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "chat-settings".
+ */
+export interface ChatSetting {
+  id: number;
+  /**
+   * Which corner the chat bubble sits in
+   */
+  position?: ('right' | 'left') | null;
+  /**
+   * Hex color — chat header, user bubbles, send button (e.g. #2563eb)
+   */
+  primaryColor?: string | null;
+  headerTitle?: string | null;
+  headerSubtitle?: string | null;
+  /**
+   * First message visitors see when they open the chat
+   */
+  welcomeMessage?: string | null;
+  /**
+   * Name shown in the chat header
+   */
+  agentName?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "pricing-settings_select".
  */
 export interface PricingSettingsSelect<T extends boolean = true> {
@@ -1867,6 +1901,21 @@ export interface PricingSettingsSelect<T extends boolean = true> {
     | {
         usdCadRate?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "chat-settings_select".
+ */
+export interface ChatSettingsSelect<T extends boolean = true> {
+  position?: T;
+  primaryColor?: T;
+  headerTitle?: T;
+  headerSubtitle?: T;
+  welcomeMessage?: T;
+  agentName?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

@@ -5,6 +5,23 @@ export async function getPayloadClient() {
   return getPayload({ config: configPromise })
 }
 
+export async function getChatSettings() {
+  try {
+    const payload = await getPayloadClient()
+    const g: any = await payload.findGlobal({ slug: 'chat-settings' })
+    return {
+      position: g?.position ?? 'right',
+      primaryColor: g?.primaryColor ?? null,
+      headerTitle: g?.headerTitle ?? null,
+      headerSubtitle: g?.headerSubtitle ?? null,
+      welcomeMessage: g?.welcomeMessage ?? null,
+      agentName: g?.agentName ?? null,
+    }
+  } catch {
+    return undefined
+  }
+}
+
 export type StorefrontProduct = {
   id: number | string
   name: string
