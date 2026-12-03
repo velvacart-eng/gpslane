@@ -38,6 +38,8 @@ export default function AiChat({ context, caseId, deviceType, ip }: { context?: 
   const [userReplied, setUserReplied] = useState(false)
   const [lead, setLead] = useState<Lead | null>(null)
   const listRef = useRef<HTMLDivElement>(null)
+  const msgsRef = useRef<Msg[]>(msgs)
+  msgsRef.current = msgs
   const autoSent = useRef(false)
   const exitSent = useRef(false)
   const drip2 = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -112,6 +114,24 @@ export default function AiChat({ context, caseId, deviceType, ip }: { context?: 
     }, 20000)
     return () => clearTimeout(t)
   }, [msgs, isFunnel])
+
+  // Email the transcript if the visitor leaves mid-conversation
+  useEffect(() => {
+    const onHide = () => {
+      const m = msgsRef.current
+      if (!m.some((x) => x.role === 'user')) return
+      const payload = JSON.stringify({
+        messages: m,
+        lead,
+        caseId,
+        page: window.location.pathname + window.location.search,
+        deviceType,
+      })
+      navigator.sendBeacon?.('/api/chat-transcript', new Blob([payload], { type: 'application/json' }))
+    }
+    window.addEventListener('pagehide', onHide)
+    return () => window.removeEventListener('pagehide', onHide)
+  }, [lead, caseId, deviceType])
 
   // Exit intent — stop leavers, open chat with the callback pitch
   useEffect(() => {
