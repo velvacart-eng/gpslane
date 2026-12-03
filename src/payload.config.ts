@@ -9,6 +9,7 @@ import { fileURLToPath } from 'url'
 
 import { Articles } from './collections/Articles'
 import { Categories } from './collections/Categories'
+import { ChatSessions } from './collections/ChatSessions'
 import { CompatibilityRules } from './collections/CompatibilityRules'
 import { PricingSettings } from './globals/PricingSettings'
 import { InventoryLevels } from './collections/InventoryLevels'
@@ -43,6 +44,7 @@ export default buildConfig({
     Users,
     Media,
     Categories,
+    ChatSessions,
     Products,
     ProductVariants,
     Suppliers,

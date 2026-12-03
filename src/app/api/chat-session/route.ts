@@ -1,0 +1,142 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { getPayloadClient } from '@/lib/storefront'
+import { geoLookup, parseUserAgent } from '@/lib/visitor-meta'
+
+const COLLECTION = 'chat-sessions'
+
+function clean(v: unknown, max: number): string {
+  return typeof v === 'string' ? v.replace(/[\r\n]+/g, ' ').trim().slice(0, max) : ''
+}
+
+async function findSession(payload: any, visitorId: string) {
+  const res = await payload.find({
+    collection: COLLECTION,
+    where: { visitorId: { equals: visitorId } },
+    limit: 1,
+    depth: 0,
+  })
+  return res.docs[0] as any
+}
+
+export async function POST(req: NextRequest) {
+  let body: any
+  try {
+    body = await req.json()
+  } catch {
+    return NextResponse.json({ error: 'bad_request' }, { status: 400 })
+  }
+
+  const visitorId = clean(body?.visitorId, 64)
+  const op = clean(body?.op, 10)
+  if (!visitorId || !op) return NextResponse.json({ error: 'bad_request' }, { status: 400 })
+
+  const payload = await getPayloadClient()
+  const existing = await findSession(payload, visitorId)
+
+  // ---- POLL: heartbeat + fetch agent messages ----
+  if (op === 'poll') {
+    if (!existing) return NextResponse.json({ ok: true, agentMode: false, adminMessages: [] })
+    await payload.update({
+      collection: COLLECTION,
+      id: existing.id,
+      data: { lastSeenAt: new Date().toISOString() },
+    })
+    const adminMessages = (existing.messages || [])
+      .filter((m: any) => m?.sender === 'admin')
+      .map((m: any) => ({ content: m.content, at: m.at }))
+    return NextResponse.json({ ok: true, agentMode: Boolean(existing.agentMode), adminMessages })
+  }
+
+  // ---- INIT: create/update visitor meta once ----
+  if (op === 'init') {
+    const lead = body?.lead && typeof body.lead === 'object' ? body.lead : {}
+    const ua = req.headers.get('user-agent') || ''
+    const { deviceType, os, browser } = parseUserAgent(ua)
+    const ip = (req.headers.get('x-forwarded-for') || req.headers.get('x-real-ip') || '').split(',')[0].trim()
+    const geo = await geoLookup(ip)
+    const page = clean(body?.page, 300) || '/'
+
+    const data: any = {
+      fullName: clean(lead.fullName, 80),
+      phone: clean(lead.phone, 30),
+      deviceModel: clean(lead.deviceModel, 80),
+      country: clean(lead.country, 60),
+      requestNumber: clean(body?.caseId, 30) || clean(lead.requestNumber, 30),
+      ip: geo.ip || ip,
+      city: geo.city || '',
+      region: geo.region || '',
+      countryName: geo.countryName || '',
+      deviceType: clean(body?.deviceType, 10) || deviceType,
+      os,
+      browser,
+      page,
+      status: 'active',
+      lastSeenAt: new Date().toISOString(),
+    }
+
+    if (existing) {
+      await payload.update({ collection: COLLECTION, id: existing.id, data })
+    } else {
+      await payload.create({ collection: COLLECTION, data: { ...data, visitorId, messages: [] } })
+    }
+    return NextResponse.json({ ok: true })
+  }
+
+  // ---- MSG: append new transcript messages ----
+  if (op === 'msg') {
+    const incoming = Array.isArray(body?.messages) ? body.messages : []
+    const mapped = incoming
+      .filter((m: any) => (m?.role === 'user' || m?.role === 'assistant' || m?.role === 'admin') && typeof m?.content === 'string')
+      .slice(-10)
+      .map((m: any) => ({
+        sender: m.role === 'user' ? 'visitor' : m.role === 'admin' ? 'admin' : 'linda',
+        content: String(m.content).slice(0, 2000),
+        at: new Date().toISOString(),
+      }))
+    if (!mapped.length) return NextResponse.json({ ok: true })
+
+    const current = existing?.messages || []
+    // Append only messages not already stored (dedupe by content tail)
+    const fresh = mapped.filter((nm: any) => !current.some((cm: any) => cm.content === nm.content))
+    if (existing) {
+      await payload.update({
+        collection: COLLECTION,
+        id: existing.id,
+        data: {
+          messages: [...current, ...fresh].slice(-100),
+          lastSeenAt: new Date().toISOString(),
+        },
+      })
+    } else {
+      const ua = req.headers.get('user-agent') || ''
+      const { deviceType, os, browser } = parseUserAgent(ua)
+      const ip = (req.headers.get('x-forwarded-for') || '').split(',')[0].trim()
+      const geo = await geoLookup(ip)
+      const lead = body?.lead && typeof body.lead === 'object' ? body.lead : {}
+      await payload.create({
+        collection: COLLECTION,
+        data: {
+          visitorId,
+          fullName: clean(lead.fullName, 80),
+          phone: clean(lead.phone, 30),
+          deviceModel: clean(lead.deviceModel, 80),
+          requestNumber: clean(body?.caseId, 30),
+          ip: geo.ip || ip,
+          city: geo.city || '',
+          region: geo.region || '',
+          countryName: geo.countryName || '',
+          deviceType,
+          os,
+          browser,
+          page: clean(body?.page, 300) || '/',
+          status: 'active',
+          lastSeenAt: new Date().toISOString(),
+          messages: mapped.slice(-100),
+        },
+      })
+    }
+    return NextResponse.json({ ok: true })
+  }
+
+  return NextResponse.json({ error: 'bad_op' }, { status: 400 })
+}

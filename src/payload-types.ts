@@ -72,6 +72,7 @@ export interface Config {
     users: User;
     media: Media;
     categories: Category;
+    'chat-sessions': ChatSession;
     products: Product;
     'product-variants': ProductVariant;
     suppliers: Supplier;
@@ -97,6 +98,7 @@ export interface Config {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
+    'chat-sessions': ChatSessionsSelect<false> | ChatSessionsSelect<true>;
     products: ProductsSelect<false> | ProductsSelect<true>;
     'product-variants': ProductVariantsSelect<false> | ProductVariantsSelect<true>;
     suppliers: SuppliersSelect<false> | SuppliersSelect<true>;
@@ -285,6 +287,61 @@ export interface Category {
      */
     focusKeyword?: string | null;
   };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "chat-sessions".
+ */
+export interface ChatSession {
+  id: number;
+  /**
+   * Client-generated uuid — one session per browser tab
+   */
+  visitorId: string;
+  fullName?: string | null;
+  phone?: string | null;
+  deviceModel?: string | null;
+  country?: string | null;
+  /**
+   * Case ID e.g. MU-2026-12345
+   */
+  requestNumber?: string | null;
+  ip?: string | null;
+  city?: string | null;
+  region?: string | null;
+  countryName?: string | null;
+  /**
+   * desktop | mobile | tablet
+   */
+  deviceType?: string | null;
+  /**
+   * Windows | macOS | iOS | Android | Linux
+   */
+  os?: string | null;
+  browser?: string | null;
+  /**
+   * URL path the visitor is on
+   */
+  page?: string | null;
+  status: 'active' | 'ended';
+  /**
+   * Human agent took over — Linda pauses replying
+   */
+  agentMode?: boolean | null;
+  /**
+   * Updated on every visitor poll — presence signal
+   */
+  lastSeenAt?: string | null;
+  messages?:
+    | {
+        sender: 'visitor' | 'linda' | 'admin';
+        content: string;
+        at?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1058,6 +1115,10 @@ export interface PayloadLockedDocument {
         value: number | Category;
       } | null)
     | ({
+        relationTo: 'chat-sessions';
+        value: number | ChatSession;
+      } | null)
+    | ({
         relationTo: 'products';
         value: number | Product;
       } | null)
@@ -1243,6 +1304,39 @@ export interface CategoriesSelect<T extends boolean = true> {
         ogImage?: T;
         noIndex?: T;
         focusKeyword?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "chat-sessions_select".
+ */
+export interface ChatSessionsSelect<T extends boolean = true> {
+  visitorId?: T;
+  fullName?: T;
+  phone?: T;
+  deviceModel?: T;
+  country?: T;
+  requestNumber?: T;
+  ip?: T;
+  city?: T;
+  region?: T;
+  countryName?: T;
+  deviceType?: T;
+  os?: T;
+  browser?: T;
+  page?: T;
+  status?: T;
+  agentMode?: T;
+  lastSeenAt?: T;
+  messages?:
+    | T
+    | {
+        sender?: T;
+        content?: T;
+        at?: T;
+        id?: T;
       };
   updatedAt?: T;
   createdAt?: T;

@@ -2,7 +2,20 @@
 
 import { useEffect, useRef, useState } from 'react'
 
-type Msg = { role: 'user' | 'assistant'; content: string }
+type Msg = { role: 'user' | 'assistant'; content: string; tag?: string }
+
+function getVisitorId(): string {
+  try {
+    let id = sessionStorage.getItem('gpslaneChatVisitor')
+    if (!id) {
+      id = crypto.randomUUID()
+      sessionStorage.setItem('gpslaneChatVisitor', id)
+    }
+    return id
+  } catch {
+    return 'anon-' + Math.random().toString(36).slice(2)
+  }
+}
 
 const QUICK = ['💰 Map update cost', '📱 Is my device supported?', '💬 Talk to a specialist']
 
@@ -44,6 +57,51 @@ export default function AiChat({ context, caseId, deviceType, ip }: { context?: 
   const exitSent = useRef(false)
   const drip2 = useRef<ReturnType<typeof setTimeout> | null>(null)
   const isFunnel = context === 'map_update_funnel'
+  const visitorId = useRef(getVisitorId()).current
+  const sentCount = useRef(0)
+  const adminSeen = useRef(0)
+  const agentModeRef = useRef(false)
+  const agentNoteShown = useRef(false)
+
+  const syncMessages = (list: Msg[]) => {
+    const fresh = list.slice(sentCount.current)
+    if (!fresh.length) return
+    sentCount.current = list.length
+    fetch('/api/chat-session', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ op: 'msg', visitorId, messages: fresh, lead, caseId, page: window.location.pathname + window.location.search }),
+    }).catch(() => {})
+  }
+
+  // Register the session (meta + geo) once lead is known, then heartbeat-poll for agent messages
+  useEffect(() => {
+    const init = () => fetch('/api/chat-session', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ op: 'init', visitorId, lead, caseId, page: window.location.pathname + window.location.search, deviceType }),
+    }).catch(() => {})
+    init()
+    const t = setInterval(async () => {
+      try {
+        const res = await fetch('/api/chat-session', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ op: 'poll', visitorId }),
+        })
+        const data = await res.json()
+        agentModeRef.current = Boolean(data.agentMode)
+        const admins: { content: string; at?: string }[] = data.adminMessages || []
+        if (admins.length > adminSeen.current) {
+          const fresh = admins.slice(adminSeen.current)
+          adminSeen.current = admins.length
+          setMsgs((m) => [...m, ...fresh.map((a) => ({ role: 'assistant' as const, content: a.content, tag: 'GPS Lane Support' }))])
+          setOpen(true)
+        }
+      } catch { /* poll best-effort */ }
+    }, 8000)
+    return () => clearInterval(t)
+  }, [visitorId, lead, caseId, deviceType])
 
   // Pull the submitted lead (name/phone/device) from sessionStorage — set by the form
   useEffect(() => {
@@ -66,6 +124,9 @@ export default function AiChat({ context, caseId, deviceType, ip }: { context?: 
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' })
   }, [msgs, busy])
+
+  // Keep the server-side transcript in sync (powers /chat-admin)
+  useEffect(() => { syncMessages(msgs) }, [msgs])
 
   // Proactive drip — starts ONLY after the funnel error screen is live.
   // opener1 ~10s after error, opener2 ~10s later if still no reply.
@@ -160,14 +221,25 @@ export default function AiChat({ context, caseId, deviceType, ip }: { context?: 
     const next = [...msgs, { role: 'user' as const, content: t }]
     setMsgs(next)
     setInput('')
+
+    // Human agent has taken over — record the message but don't let Linda reply
+    if (agentModeRef.current) {
+      if (!agentNoteShown.current) {
+        agentNoteShown.current = true
+        setMsgs((m) => [...m, { role: 'assistant', content: 'A GPS Lane specialist has joined the chat and will reply here shortly.', tag: 'System' }])
+      }
+      return
+    }
+
     setBusy(true)
     try {
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: next, context, caseId, lead, deviceType, ip }),
+        body: JSON.stringify({ messages: next, context, caseId, lead, deviceType, ip, visitorId }),
       })
       const data = await res.json()
+      if (data.agentMode) { setBusy(false); return }
       if (!res.ok || !data.reply) throw new Error('fail')
       // Human pacing — strict 5-7s "typing" beat before each reply lands
       await new Promise((r) => setTimeout(r, 5000 + Math.random() * 2000))
@@ -206,7 +278,10 @@ export default function AiChat({ context, caseId, deviceType, ip }: { context?: 
                 color: m.role === 'user' ? '#fff' : 'inherit',
                 fontSize: '0.9rem', lineHeight: 1.45, border: m.role === 'user' ? 'none' : '1px solid var(--border)',
                 whiteSpace: 'pre-wrap',
-              }}>{m.content}</div>
+              }}>
+                {m.tag && <div style={{ fontSize: '0.68rem', fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', opacity: 0.65, marginBottom: '0.15rem' }}>{m.tag}</div>}
+                {m.content}
+              </div>
             ))}
             {busy && <div style={{ alignSelf: 'flex-start', color: 'var(--muted)', fontSize: '0.85rem', padding: '0.3rem 0.6rem' }}>Linda is typing…</div>}
           </div>

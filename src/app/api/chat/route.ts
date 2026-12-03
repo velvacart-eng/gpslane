@@ -86,6 +86,25 @@ export async function POST(req: NextRequest) {
   const ip = typeof body?.ip === 'string' ? body.ip.slice(0, 45) : ''
   const context = body?.context === 'map_update_funnel' ? funnelContext(caseId, lead, deviceType, ip) : ''
 
+  // If a human agent took over this session, Linda stays silent
+  const visitorId = typeof body?.visitorId === 'string' ? body.visitorId.slice(0, 64) : ''
+  if (visitorId) {
+    try {
+      const { getPayloadClient } = await import('@/lib/storefront')
+      const payload = await getPayloadClient()
+      const found = await payload.find({
+        collection: 'chat-sessions',
+        where: { visitorId: { equals: visitorId } },
+        limit: 1,
+        depth: 0,
+      })
+      const session: any = found.docs[0]
+      if (session?.agentMode) {
+        return NextResponse.json({ reply: '', agentMode: true })
+      }
+    } catch { /* session lookup best-effort */ }
+  }
+
   try {
     const res = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
