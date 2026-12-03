@@ -2,7 +2,13 @@
 
 import { useEffect, useRef, useState } from 'react'
 
-type Msg = { role: 'user' | 'assistant'; content: string; tag?: string }
+type Msg = { role: 'user' | 'assistant'; content: string; tag?: string; at?: string }
+
+function fmtTime(iso?: string): string {
+  if (!iso) return ''
+  const d = new Date(iso)
+  return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+}
 
 function getVisitorId(): string {
   try {
@@ -56,8 +62,9 @@ export default function AiChat({ context, caseId, deviceType, ip, settings }: { 
   const sideStyle = side === 'left' ? { left: '1rem' } : { right: '1rem' }
   const [open, setOpen] = useState(false)
   const [msgs, setMsgs] = useState<Msg[]>([
-    { role: 'assistant', content: settings?.welcomeMessage || 'Hi there! I\u2019m Linda from GPS Lane support. How can I help you today?' },
+    { role: 'assistant', content: settings?.welcomeMessage || 'Hi there! I\u2019m Linda from GPS Lane support. How can I help you today?', at: new Date().toISOString() },
   ])
+  const [agentTyping, setAgentTyping] = useState(false)
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -116,11 +123,12 @@ export default function AiChat({ context, caseId, deviceType, ip, settings }: { 
         })
         const data = await res.json()
         agentModeRef.current = Boolean(data.agentMode)
+        setAgentTyping(Boolean(data.agentTyping))
         const admins: { content: string; at?: string }[] = data.adminMessages || []
         if (admins.length > adminSeen.current) {
           const fresh = admins.slice(adminSeen.current)
           adminSeen.current = admins.length
-          setMsgs((m) => [...m, ...fresh.map((a) => ({ role: 'assistant' as const, content: a.content, tag: 'GPS Lane Support' }))])
+          setMsgs((m) => [...m, ...fresh.map((a) => ({ role: 'assistant' as const, content: a.content, tag: 'GPS Lane Support', at: a.at }))])
           setOpen(true)
         }
       } catch { /* poll best-effort */ }
@@ -162,12 +170,12 @@ export default function AiChat({ context, caseId, deviceType, ip, settings }: { 
       t1 = setTimeout(() => {
         if (userReplied || autoSent.current) return
         autoSent.current = true
-        setMsgs((m) => [...m, { role: 'assistant', content: opener1(lead) }])
+        setMsgs((m) => [...m, { role: 'assistant', content: opener1(lead), at: new Date().toISOString() }])
         setOpen(true)
         ;(window as any).dataLayer?.push({ event: 'ai_chat_proactive_open' })
         drip2.current = setTimeout(() => {
           setUserReplied((r) => {
-            if (!r) setMsgs((m) => [...m, { role: 'assistant', content: opener2(lead) }])
+            if (!r) setMsgs((m) => [...m, { role: 'assistant', content: opener2(lead), at: new Date().toISOString() }])
             return r
           })
         }, 10000)
@@ -214,6 +222,7 @@ export default function AiChat({ context, caseId, deviceType, ip, settings }: { 
         deviceType,
       })
       navigator.sendBeacon?.('/api/chat-transcript', new Blob([payload], { type: 'application/json' }))
+      navigator.sendBeacon?.('/api/chat-session', new Blob([JSON.stringify({ op: 'end', visitorId, caseId })], { type: 'application/json' }))
     }
     window.addEventListener('pagehide', onHide)
     return () => window.removeEventListener('pagehide', onHide)
@@ -225,7 +234,7 @@ export default function AiChat({ context, caseId, deviceType, ip, settings }: { 
     const onOut = (e: MouseEvent) => {
       if (e.clientY <= 0 && !userReplied && !exitSent.current) {
         exitSent.current = true
-        setMsgs((m) => [...m, { role: 'assistant', content: exitOpener(lead, caseId) }])
+        setMsgs((m) => [...m, { role: 'assistant', content: exitOpener(lead, caseId), at: new Date().toISOString() }])
         setOpen(true)
         ;(window as any).dataLayer?.push({ event: 'ai_chat_exit_intent' })
       }
@@ -239,11 +248,11 @@ export default function AiChat({ context, caseId, deviceType, ip, settings }: { 
     if (!t || busy) return
     setUserReplied(true)
     if (t === '💬 Talk to a specialist') {
-      setMsgs((m) => [...m, { role: 'user', content: t }])
-      setMsgs((m) => [...m, { role: 'assistant', content: 'I\u2019d be happy to connect you with a specialist! A GPS Lane expert will call you — usually within about 5 minutes. May I have your name and the best number to reach you?' }])
+      setMsgs((m) => [...m, { role: 'user', content: t, at: new Date().toISOString() }])
+      setMsgs((m) => [...m, { role: 'assistant', content: 'I\u2019d be happy to connect you with a specialist! A GPS Lane expert will call you — usually within about 5 minutes. May I have your name and the best number to reach you?', at: new Date().toISOString() }])
       return
     }
-    const next = [...msgs, { role: 'user' as const, content: t }]
+    const next = [...msgs, { role: 'user' as const, content: t, at: new Date().toISOString() }]
     setMsgs(next)
     setInput('')
 
@@ -251,7 +260,7 @@ export default function AiChat({ context, caseId, deviceType, ip, settings }: { 
     if (agentModeRef.current) {
       if (!agentNoteShown.current) {
         agentNoteShown.current = true
-        setMsgs((m) => [...m, { role: 'assistant', content: 'A GPS Lane specialist has joined the chat and will reply here shortly.', tag: 'System' }])
+        setMsgs((m) => [...m, { role: 'assistant', content: 'A GPS Lane specialist has joined the chat and will reply here shortly.', tag: 'System', at: new Date().toISOString() }])
       }
       return
     }
@@ -265,14 +274,19 @@ export default function AiChat({ context, caseId, deviceType, ip, settings }: { 
       })
       const data = await res.json()
       if (data.agentMode) { setBusy(false); return }
+      if (res.status === 429 && data.reply) {
+        setMsgs((m) => [...m, { role: 'assistant', content: data.reply, at: new Date().toISOString() }])
+        setBusy(false)
+        return
+      }
       if (!res.ok || !data.reply) throw new Error('fail')
       // Human pacing — strict 5-7s "typing" beat before each reply lands
       await new Promise((r) => setTimeout(r, 5000 + Math.random() * 2000))
-      setMsgs((m) => [...m, { role: 'assistant', content: data.reply }])
+      setMsgs((m) => [...m, { role: 'assistant', content: data.reply, at: new Date().toISOString() }])
       setFailed(false)
     } catch {
       setFailed(true)
-      setMsgs((m) => [...m, { role: 'assistant', content: 'Sorry, I\u2019m having trouble right now. You can reach a specialist at +1 (844) 966-7866 or email info@gpslane.com.' }])
+      setMsgs((m) => [...m, { role: 'assistant', content: 'Sorry, I\u2019m having trouble right now. You can reach a specialist at +1 (844) 966-7866 or email info@gpslane.com.', at: new Date().toISOString() }])
     } finally {
       setBusy(false)
     }
@@ -287,28 +301,45 @@ export default function AiChat({ context, caseId, deviceType, ip, settings }: { 
           background: '#fff', borderRadius: '14px', boxShadow: '0 12px 40px rgba(0,0,0,0.25)',
           display: 'flex', flexDirection: 'column', overflow: 'hidden', border: '1px solid var(--border)',
         }}>
-          <div style={{ background: color, color: '#fff', padding: '0.8rem 1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div>
-              <strong>{agentName} · {settings?.headerTitle || 'GPS Lane Support'}</strong>
-              <div style={{ fontSize: '0.75rem', opacity: 0.9 }}>{settings?.headerSubtitle || 'We typically reply instantly'}</div>
+          <div style={{ background: color, color: '#fff', padding: '0.7rem 1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.6rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', minWidth: 0 }}>
+              <div style={{ width: '34px', height: '34px', borderRadius: '50%', background: 'rgba(255,255,255,0.22)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: '0.95rem', flexShrink: 0 }}>
+                {(agentName || 'L').charAt(0).toUpperCase()}
+              </div>
+              <div style={{ minWidth: 0 }}>
+                <strong style={{ display: 'block', fontSize: '0.92rem' }}>{agentName} · {settings?.headerTitle || 'GPS Lane Support'}</strong>
+                <div style={{ fontSize: '0.72rem', opacity: 0.9, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{settings?.headerSubtitle || 'We typically reply instantly'}</div>
+              </div>
             </div>
             <button onClick={() => setOpen(false)} aria-label="Close chat" style={{ background: 'none', border: 'none', color: '#fff', fontSize: '1.2rem', cursor: 'pointer' }}>✕</button>
           </div>
           <div ref={listRef} style={{ flex: 1, overflowY: 'auto', padding: '0.9rem', display: 'flex', flexDirection: 'column', gap: '0.6rem', background: 'var(--bg-soft)' }}>
-            {msgs.map((m, i) => (
+            {msgs.map((m, i) => {
+              const isLastUser = m.role === 'user' && !msgs.slice(i + 1).some((x) => x.role === 'user')
+              const seen = isLastUser && msgs.slice(i + 1).length > 0
+              return (
               <div key={i} style={{
                 alignSelf: m.role === 'user' ? 'flex-end' : 'flex-start',
-                maxWidth: '85%', padding: '0.55rem 0.8rem', borderRadius: '12px',
-                background: m.role === 'user' ? color : '#fff',
-                color: m.role === 'user' ? '#fff' : 'inherit',
-                fontSize: '0.9rem', lineHeight: 1.45, border: m.role === 'user' ? 'none' : '1px solid var(--border)',
-                whiteSpace: 'pre-wrap',
+                maxWidth: '85%',
               }}>
-                {m.tag && <div style={{ fontSize: '0.68rem', fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', opacity: 0.65, marginBottom: '0.15rem' }}>{m.tag}</div>}
-                {m.content}
+                <div style={{
+                  padding: '0.55rem 0.8rem', borderRadius: '12px',
+                  background: m.role === 'user' ? color : '#fff',
+                  color: m.role === 'user' ? '#fff' : 'inherit',
+                  fontSize: '0.9rem', lineHeight: 1.45, border: m.role === 'user' ? 'none' : '1px solid var(--border)',
+                  whiteSpace: 'pre-wrap',
+                }}>
+                  {m.tag && <div style={{ fontSize: '0.68rem', fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', opacity: 0.65, marginBottom: '0.15rem' }}>{m.tag}</div>}
+                  {m.content}
+                </div>
+                <div style={{ fontSize: '0.65rem', color: 'var(--muted)', marginTop: '0.15rem', textAlign: m.role === 'user' ? 'right' : 'left' }}>
+                  {fmtTime(m.at)}{seen ? ' · Seen ✓' : ''}
+                </div>
               </div>
-            ))}
+              )
+            })}
             {busy && <div style={{ alignSelf: 'flex-start', color: 'var(--muted)', fontSize: '0.85rem', padding: '0.3rem 0.6rem' }}>{agentName} is typing…</div>}
+            {!busy && agentTyping && <div style={{ alignSelf: 'flex-start', color: 'var(--muted)', fontSize: '0.85rem', padding: '0.3rem 0.6rem' }}>Support is typing…</div>}
           </div>
           <div style={{ padding: '0.5rem 0.9rem', display: 'flex', gap: '0.4rem', flexWrap: 'wrap', borderTop: '1px solid var(--border)' }}>
             {QUICK.map((q) => (
@@ -321,6 +352,9 @@ export default function AiChat({ context, caseId, deviceType, ip, settings }: { 
               style={{ flex: 1, border: '1px solid var(--border)', borderRadius: '8px', padding: '0.55rem 0.75rem', fontSize: '0.9rem' }} />
             <button type="submit" disabled={busy || !input.trim()} className="btn btn-primary" style={{ padding: '0.55rem 1rem', background: color, borderColor: color }}>Send</button>
           </form>
+          <div style={{ padding: '0.3rem 0.9rem 0.45rem', fontSize: '0.65rem', color: 'var(--muted)', textAlign: 'center' }}>
+            {agentName} is an AI assistant · chats may be reviewed by our team
+          </div>
         </div>
       )}
       <button onClick={() => { setOpen((o) => !o); (window as any).dataLayer?.push({ event: 'ai_chat_toggle', open: !open }) }}

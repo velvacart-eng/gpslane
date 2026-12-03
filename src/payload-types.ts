@@ -340,6 +340,18 @@ export interface ChatSession {
    * Last time the visitor typed — drives the typing indicator
    */
   typingAt?: string | null;
+  /**
+   * Last time the agent typed — shown to visitor as typing
+   */
+  agentTypingAt?: string | null;
+  /**
+   * Private notes — never shown to the visitor
+   */
+  internalNotes?: string | null;
+  /**
+   * Comma-separated labels e.g. hot-lead, callback, spam
+   */
+  tags?: string | null;
   messages?:
     | {
         sender: 'visitor' | 'linda' | 'admin';
@@ -1337,6 +1349,9 @@ export interface ChatSessionsSelect<T extends boolean = true> {
   agentMode?: T;
   lastSeenAt?: T;
   typingAt?: T;
+  agentTypingAt?: T;
+  internalNotes?: T;
+  tags?: T;
   messages?:
     | T
     | {
@@ -1873,6 +1888,19 @@ export interface ChatSetting {
    * Name shown in the chat header
    */
   agentName?: string | null;
+  /**
+   * Quick replies available to agents in /chat-admin
+   */
+  cannedResponses?:
+    | {
+        /**
+         * Short name shown in the dropdown
+         */
+        label: string;
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1916,6 +1944,13 @@ export interface ChatSettingsSelect<T extends boolean = true> {
   headerSubtitle?: T;
   welcomeMessage?: T;
   agentName?: T;
+  cannedResponses?:
+    | T
+    | {
+        label?: T;
+        text?: T;
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

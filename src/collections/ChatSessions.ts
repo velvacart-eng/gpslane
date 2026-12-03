@@ -54,6 +54,9 @@ export const ChatSessions: CollectionConfig = {
     },
     { name: 'lastSeenAt', type: 'date', admin: { description: 'Updated on every visitor poll — presence signal' } },
     { name: 'typingAt', type: 'date', admin: { description: 'Last time the visitor typed — drives the typing indicator', readOnly: true } },
+    { name: 'agentTypingAt', type: 'date', admin: { description: 'Last time the agent typed — shown to visitor as typing', readOnly: true } },
+    { name: 'internalNotes', type: 'textarea', admin: { description: 'Private notes — never shown to the visitor' } },
+    { name: 'tags', type: 'text', admin: { description: 'Comma-separated labels e.g. hot-lead, callback, spam' } },
 
     // Transcript — sender: visitor | linda | admin
     {

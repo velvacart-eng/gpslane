@@ -37,6 +37,7 @@ export async function POST(req: NextRequest) {
   if (op === 'poll') {
     if (!existing) return NextResponse.json({ ok: true, agentMode: false, adminMessages: [] })
     const typing = existing.typingAt ? Date.now() - new Date(existing.typingAt).getTime() < 8000 : false
+    const agentTyping = existing.agentTypingAt ? Date.now() - new Date(existing.agentTypingAt).getTime() < 8000 : false
     await payload.update({
       collection: COLLECTION,
       id: existing.id,
@@ -45,7 +46,56 @@ export async function POST(req: NextRequest) {
     const adminMessages = (existing.messages || [])
       .filter((m: any) => m?.sender === 'admin')
       .map((m: any) => ({ content: m.content, at: m.at }))
-    return NextResponse.json({ ok: true, agentMode: Boolean(existing.agentMode), typing, adminMessages })
+    return NextResponse.json({ ok: true, agentMode: Boolean(existing.agentMode), typing, agentTyping, adminMessages })
+  }
+
+  // ---- ATYPE: agent is typing (called from /chat-admin) ----
+  if (op === 'atype') {
+    if (existing) {
+      await payload.update({
+        collection: COLLECTION,
+        id: existing.id,
+        data: { agentTypingAt: new Date().toISOString() },
+      })
+    }
+    return NextResponse.json({ ok: true })
+  }
+
+  // ---- END: visitor left — close session, attach transcript to the map-update request ----
+  if (op === 'end') {
+    if (existing && existing.status !== 'ended') {
+      const transcript = (existing.messages || [])
+        .map((m: any) => `${m.sender === 'visitor' ? 'Visitor' : m.sender === 'admin' ? 'Agent' : 'Linda'}: ${m.content}`)
+        .join('\n')
+        .slice(0, 8000)
+      await payload.update({
+        collection: COLLECTION,
+        id: existing.id,
+        data: { status: 'ended', lastSeenAt: new Date().toISOString() },
+      })
+      // Link transcript onto the matching map-update request so leads keep full context
+      const reqNum = clean(existing.requestNumber || body?.caseId, 30)
+      if (reqNum && transcript) {
+        try {
+          const reqs = await payload.find({
+            collection: 'map-update-requests',
+            where: { requestNumber: { equals: reqNum } },
+            limit: 1,
+            depth: 0,
+          })
+          const reqDoc: any = reqs.docs[0]
+          if (reqDoc) {
+            const stamp = `\n\n--- Chat transcript (${new Date().toISOString().slice(0, 10)}) ---\n${transcript}`
+            await payload.update({
+              collection: 'map-update-requests',
+              id: reqDoc.id,
+              data: { notes: ((reqDoc.notes as string) || '') + stamp },
+            })
+          }
+        } catch { /* linking best-effort */ }
+      }
+    }
+    return NextResponse.json({ ok: true })
   }
 
   // ---- TYPE: visitor is typing (throttled client-side) ----

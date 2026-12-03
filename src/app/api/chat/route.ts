@@ -1,5 +1,31 @@
 import { NextRequest, NextResponse } from 'next/server'
 
+// Simple per-IP sliding-window rate limit (per serverless instance — still stops casual abuse)
+const hits = new Map<string, number[]>()
+const RATE_LIMIT = 30
+const RATE_WINDOW_MS = 60 * 60 * 1000
+
+function rateLimited(ip: string): boolean {
+  const now = Date.now()
+  const arr = (hits.get(ip) || []).filter((t) => now - t < RATE_WINDOW_MS)
+  if (arr.length >= RATE_LIMIT) { hits.set(ip, arr); return true }
+  arr.push(now)
+  hits.set(ip, arr)
+  if (hits.size > 5000) hits.clear()
+  return false
+}
+
+/** Pacific-time business hours: Mon–Sat 9 AM – 7 PM PT */
+function businessStatus(): string {
+  const pt = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Los_Angeles' }))
+  const day = pt.getDay() // 0 Sun … 6 Sat
+  const h = pt.getHours()
+  const open = day >= 1 && day <= 6 && h >= 9 && h < 19
+  return open
+    ? 'The support team is currently ONLINE (business hours).'
+    : 'The support team is currently OFFLINE (outside Mon–Sat 9 AM–7 PM Pacific). If they ask about the callback, say a specialist will call first thing next business morning.'
+}
+
 const SYSTEM_PROMPT = `You are Linda Morgan, a friendly customer support specialist at GPS Lane (gpslane.com) — an independent GPS navigation brand based in Wasco, Oregon, USA. You chat like a real, warm human agent: polite, patient, natural, and helpful. Never mention that you are an AI, bot, or automated.
 
 Your main goal: help visitors with GPS map updates and guide them to our map update service — a specialist will CALL THEM BACK, usually within 5 minutes during business hours. Always position it as "we'll call you" — never ask them to call.
@@ -60,6 +86,11 @@ If they ask something unrelated or you don't understand, keep it brief and steer
 }
 
 export async function POST(req: NextRequest) {
+  const clientIp = (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'unknown'
+  if (rateLimited(clientIp)) {
+    return NextResponse.json({ error: 'rate_limited', reply: 'You\u2019re sending messages quickly — give me a moment and try again.' }, { status: 429 })
+  }
+
   const apiKey = process.env.OPENAI_API_KEY
   if (!apiKey) {
     return NextResponse.json({ error: 'chat_unavailable' }, { status: 503 })
@@ -111,7 +142,7 @@ export async function POST(req: NextRequest) {
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
       body: JSON.stringify({
         model: 'gpt-4o-mini',
-        messages: [{ role: 'system', content: SYSTEM_PROMPT + context + `\n\nToday's date: ${new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}.` }, ...clean],
+        messages: [{ role: 'system', content: SYSTEM_PROMPT + context + `\n\nToday's date: ${new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}. ${businessStatus()}` }, ...clean],
         temperature: 0.6,
         max_tokens: 160,
       }),

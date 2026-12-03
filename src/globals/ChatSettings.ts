@@ -44,5 +44,15 @@ export const ChatSettings: GlobalConfig = {
       defaultValue: 'Linda',
       admin: { description: 'Name shown in the chat header' },
     },
+    {
+      name: 'cannedResponses',
+      type: 'array',
+      label: 'Canned replies',
+      admin: { description: 'Quick replies available to agents in /chat-admin' },
+      fields: [
+        { name: 'label', type: 'text', required: true, admin: { description: 'Short name shown in the dropdown' } },
+        { name: 'text', type: 'textarea', required: true },
+      ],
+    },
   ],
 }

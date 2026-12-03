@@ -21,6 +21,9 @@ type Session = {
   status?: string
   agentMode?: boolean
   typing?: boolean
+  internalNotes?: string
+  tags?: string
+  today?: boolean
   lastSeenAt?: string
   online: boolean
   messageCount: number
@@ -44,6 +47,11 @@ export default function LiveChats({ agentName }: { agentName: string }) {
   const [soundOn, setSoundOn] = useState(false)
   const [notifyOn, setNotifyOn] = useState(false)
   const [unread, setUnread] = useState<Record<string, number>>({})
+  const [stats, setStats] = useState<{ total: number; today: number; online: number; agentMode: number } | null>(null)
+  const [canned, setCanned] = useState<{ label: string; text: string }[]>([])
+  const [notes, setNotes] = useState('')
+  const [tags, setTags] = useState('')
+  const [savingMeta, setSavingMeta] = useState(false)
   const listRef = useRef<HTMLDivElement>(null)
   const audioRef = useRef<AudioContext | null>(null)
   const knownIds = useRef<Set<string>>(new Set())
@@ -54,24 +62,27 @@ export default function LiveChats({ agentName }: { agentName: string }) {
   const soundOnRef = useRef(false)
   soundOnRef.current = soundOn
 
-  const beep = () => {
+  const beep = (kind: 'new' | 'msg' = 'msg') => {
     try {
       const AC = window.AudioContext || (window as any).webkitAudioContext
       audioRef.current = audioRef.current || new AC()
       const ctx = audioRef.current
       if (ctx.state === 'suspended') void ctx.resume()
-      const o = ctx.createOscillator()
-      const g = ctx.createGain()
-      o.connect(g); g.connect(ctx.destination)
-      o.frequency.setValueAtTime(880, ctx.currentTime)
-      o.frequency.setValueAtTime(1175, ctx.currentTime + 0.12)
-      g.gain.setValueAtTime(0.18, ctx.currentTime)
-      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45)
-      o.start(); o.stop(ctx.currentTime + 0.45)
+      const play = (freq: number, at: number, dur = 0.18) => {
+        const o = ctx.createOscillator()
+        const g = ctx.createGain()
+        o.connect(g); g.connect(ctx.destination)
+        o.frequency.value = freq
+        g.gain.setValueAtTime(0.18, ctx.currentTime + at)
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + at + dur)
+        o.start(ctx.currentTime + at); o.stop(ctx.currentTime + at + dur)
+      }
+      if (kind === 'new') { play(988, 0); play(1319, 0.15) } // brighter chime — new visitor
+      else play(659, 0, 0.3) // softer single tone — message
     } catch { /* audio unavailable */ }
   }
 
-  const enableSound = () => { setSoundOn(true); beep() }
+  const enableSound = () => { setSoundOn(true); beep('new') }
   const enableNotify = async () => {
     try {
       const p = await Notification.requestPermission()
@@ -80,7 +91,10 @@ export default function LiveChats({ agentName }: { agentName: string }) {
   }
   const desktopNotify = (title: string, body: string) => {
     if (notifyOn && typeof Notification !== 'undefined' && Notification.permission === 'granted' && document.hidden) {
-      try { new Notification(title, { body, icon: '/icon.svg' }) } catch { /* noop */ }
+      try {
+        const n = new Notification(title, { body, icon: '/icon.svg' })
+        n.onclick = () => { window.focus(); }
+      } catch { /* noop */ }
     }
   }
 
@@ -91,6 +105,8 @@ export default function LiveChats({ agentName }: { agentName: string }) {
       const data = await res.json()
       const list: Session[] = data.sessions || []
       setSessions(list)
+      setStats(data.stats || null)
+      if (Array.isArray(data.canned)) setCanned(data.canned)
 
       // Diff for alerts: new visitor or new visitor message
       const alerts: { kind: 'new' | 'msg'; name: string }[] = []
@@ -106,7 +122,9 @@ export default function LiveChats({ agentName }: { agentName: string }) {
         msgCounts.current.set(s.visitorId, total)
         knownIds.current.add(s.visitorId)
       }
-      if (alerts.length && soundOnRef.current) beep()
+      if (alerts.length && soundOnRef.current) {
+        alerts.forEach((a, i) => setTimeout(() => beep(a.kind), i * 250))
+      }
       for (const a of alerts.slice(0, 3)) {
         desktopNotify('GPS Lane chat', a.kind === 'new' ? `${a.name} just opened the chat` : `${a.name} sent a new message`)
       }
@@ -165,6 +183,34 @@ export default function LiveChats({ agentName }: { agentName: string }) {
     const visitorMsgs = (s.messages || []).filter((m) => m.sender === 'visitor').length
     readCounts.current.set(s.visitorId, visitorMsgs)
     setUnread((u) => ({ ...u, [s.visitorId]: 0 }))
+    setNotes(s.internalNotes || '')
+    setTags(s.tags || '')
+  }
+
+  const saveMeta = async (action: 'note' | 'tags', value: string) => {
+    if (!selected || savingMeta) return
+    setSavingMeta(true)
+    try {
+      await fetch('/api/admin-chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ visitorId: selected.visitorId, action, [action === 'note' ? 'note' : 'tags']: value }),
+      })
+    } finally {
+      setSavingMeta(false)
+    }
+  }
+
+  const lastTypePing = useRef(0)
+  const pingAgentTyping = () => {
+    const now = Date.now()
+    if (now - lastTypePing.current < 3000 || !selected) return
+    lastTypePing.current = now
+    fetch('/api/admin-chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ visitorId: selected.visitorId, action: 'type' }),
+    }).catch(() => {})
   }
 
   const online = sessions.filter((s) => s.online).length
@@ -191,6 +237,22 @@ export default function LiveChats({ agentName }: { agentName: string }) {
         </div>
       </div>
       {error && <div className="mb-4 rounded-lg bg-red-50 px-4 py-2 text-sm text-red-700">{error}</div>}
+
+      {stats && (
+        <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {[
+            { label: 'Online now', value: stats.online, cls: 'text-emerald-600' },
+            { label: 'New today', value: stats.today, cls: 'text-blue-600' },
+            { label: 'Agent mode', value: stats.agentMode, cls: 'text-amber-600' },
+            { label: 'Total sessions', value: stats.total, cls: 'text-slate-700' },
+          ].map((s) => (
+            <div key={s.label} className="rounded-xl border border-slate-200 bg-white px-4 py-3">
+              <div className={`text-2xl font-bold ${s.cls}`}>{s.value}</div>
+              <div className="text-xs text-slate-500">{s.label}</div>
+            </div>
+          ))}
+        </div>
+      )}
 
       <div className="grid gap-4 md:grid-cols-[320px_1fr]">
         {/* Session list */}
@@ -249,6 +311,36 @@ export default function LiveChats({ agentName }: { agentName: string }) {
                   {selected.os && <span>💻 {selected.os}{selected.browser ? ` · ${selected.browser}` : ''}</span>}
                   {selected.deviceType && <span>🖥️ {selected.deviceType}</span>}
                   {selected.page && <span className="col-span-2 truncate md:col-span-3">🔗 {selected.page}</span>}
+                  {selected.tags && (
+                    <span className="col-span-2 flex flex-wrap gap-1 md:col-span-3">
+                      {selected.tags.split(',').map((t) => t.trim()).filter(Boolean).map((t) => (
+                        <span key={t} className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600">{t}</span>
+                      ))}
+                    </span>
+                  )}
+                </div>
+
+                {/* Internal notes + tags — private to staff */}
+                <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50/60 p-2.5">
+                  <div className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-slate-500">Internal notes (visitor never sees)</div>
+                  <textarea
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                    onBlur={() => saveMeta('note', notes)}
+                    placeholder="e.g. Called at 3pm, no answer — retry tomorrow"
+                    rows={2}
+                    className="mb-2 w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs focus:border-blue-400 focus:outline-none"
+                  />
+                  <div className="flex items-center gap-2">
+                    <input
+                      value={tags}
+                      onChange={(e) => setTags(e.target.value)}
+                      onBlur={() => saveMeta('tags', tags)}
+                      placeholder="tags: hot-lead, callback, spam…"
+                      className="flex-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs focus:border-blue-400 focus:outline-none"
+                    />
+                    {savingMeta && <span className="text-[11px] text-slate-400">saving…</span>}
+                  </div>
                 </div>
               </div>
 
@@ -265,11 +357,23 @@ export default function LiveChats({ agentName }: { agentName: string }) {
                 ))}
               </div>
 
-              {/* Reply box */}
+              {/* Canned replies + reply box */}
+              {canned.length > 0 && (
+                <div className="border-t border-slate-100 px-3 pt-2">
+                  <select
+                    value=""
+                    onChange={(e) => { const c = canned[Number(e.target.value)]; if (c) setReply(c.text) }}
+                    className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2 py-1.5 text-xs text-slate-600"
+                  >
+                    <option value="">⚡ Insert canned reply…</option>
+                    {canned.map((c, i) => <option key={i} value={i}>{c.label}</option>)}
+                  </select>
+                </div>
+              )}
               <div className="flex gap-2 border-t border-slate-100 p-3">
                 <input
                   value={reply}
-                  onChange={(e) => setReply(e.target.value)}
+                  onChange={(e) => { setReply(e.target.value); if (e.target.value) pingAgentTyping() }}
                   onKeyDown={(e) => e.key === 'Enter' && sendReply()}
                   placeholder={selected.agentMode ? 'Reply as agent…' : 'Reply — this switches to agent mode (Linda pauses)'}
                   className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
