@@ -357,6 +357,10 @@ export interface ChatSession {
         sender: 'visitor' | 'linda' | 'admin';
         content: string;
         at?: string | null;
+        /**
+         * Receipt state for outbound (Linda/agent) messages — visitor messages are always seen
+         */
+        status?: ('sent' | 'delivered' | 'seen') | null;
         id?: string | null;
       }[]
     | null;
@@ -1358,6 +1362,7 @@ export interface ChatSessionsSelect<T extends boolean = true> {
         sender?: T;
         content?: T;
         at?: T;
+        status?: T;
         id?: T;
       };
   updatedAt?: T;

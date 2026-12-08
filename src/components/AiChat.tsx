@@ -150,6 +150,34 @@ export default function AiChat({ context, caseId, deviceType, ip, settings }: { 
   // Keep the server-side transcript in sync (powers /chat-admin)
   useEffect(() => { syncMessages(msgs) }, [msgs])
 
+  // Delivery/seen receipts — tell the admin console which outbound
+  // (Linda/agent) messages the browser received and which are on-screen.
+  const ackRef = useRef({ d: -1, s: -1 })
+  const sendAck = (outCount: number, isSeen: boolean) => {
+    const seen = isSeen ? outCount : ackRef.current.s
+    if (outCount === ackRef.current.d && seen === ackRef.current.s) return
+    ackRef.current = { d: outCount, s: seen }
+    fetch('/api/chat-session', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ op: 'ack', visitorId, delivered: outCount, seen }),
+    }).catch(() => {})
+  }
+  useEffect(() => {
+    const outCount = msgs.filter((m) => m.role !== 'user').length
+    sendAck(outCount, open && document.visibilityState === 'visible')
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [msgs, open])
+  useEffect(() => {
+    const onVis = () => {
+      const outCount = msgsRef.current.filter((m) => m.role !== 'user').length
+      sendAck(outCount, open && document.visibilityState === 'visible')
+    }
+    document.addEventListener('visibilitychange', onVis)
+    return () => document.removeEventListener('visibilitychange', onVis)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open])
+
   // Proactive drip — starts ONLY after the funnel error screen is live.
   // opener1 ~10s after error, opener2 ~10s later if still no reply.
   useEffect(() => {

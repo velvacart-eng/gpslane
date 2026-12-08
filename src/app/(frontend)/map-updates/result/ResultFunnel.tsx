@@ -129,6 +129,12 @@ export default function ResultFunnel({ model, country, chatProvider = 'jivo', de
         if (admins.length > adminSeen.current) {
           adminSeen.current = admins.length
           setAgentPing(admins[admins.length - 1].content)
+          // Popup is on screen — ack all admin messages as delivered+seen
+          fetch('/api/chat-session', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ op: 'ack', visitorId, delivered: admins.length, seen: admins.length }),
+          }).catch(() => {})
         }
       } catch { /* best-effort */ }
     }, 10000)

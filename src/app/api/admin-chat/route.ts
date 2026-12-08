@@ -118,7 +118,7 @@ export async function POST(req: NextRequest) {
   const content = typeof body?.content === 'string' ? body.content.trim().slice(0, 2000) : ''
   if (!content) return NextResponse.json({ error: 'bad_request' }, { status: 400 })
 
-  const messages = [...(session.messages || []), { sender: 'admin', content, at: new Date().toISOString() }]
+  const messages = [...(session.messages || []), { sender: 'admin', content, at: new Date().toISOString(), status: 'sent' }]
   await payload.update({
     collection: COLLECTION,
     id: session.id,

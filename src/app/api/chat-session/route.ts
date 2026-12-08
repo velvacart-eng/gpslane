@@ -145,6 +145,28 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true })
   }
 
+  // ---- ACK: visitor client confirms rendered outbound messages ----
+  // delivered/seens are COUNTS of non-visitor (linda+admin) messages —
+  // the transcript is append-only so prefix-marking is safe.
+  if (op === 'ack') {
+    if (!existing) return NextResponse.json({ ok: true })
+    const delivered = Math.max(0, Math.min(500, parseInt(String(body?.delivered ?? 0), 10) || 0))
+    const seen = Math.max(0, Math.min(delivered, parseInt(String(body?.seen ?? 0), 10) || 0))
+    const RANK: Record<string, number> = { sent: 0, delivered: 1, seen: 2 }
+    let s = seen
+    let dOnly = delivered - seen
+    const msgs = (existing.messages || []).map((m: any) => {
+      if (m?.sender === 'visitor') return m
+      let computed = 'sent'
+      if (s > 0) { computed = 'seen'; s-- }
+      else if (dOnly > 0) { computed = 'delivered'; dOnly-- }
+      const cur = m?.status || 'sent'
+      return RANK[computed] > RANK[cur] ? { ...m, status: computed } : m
+    })
+    await payload.update({ collection: COLLECTION, id: existing.id, data: { messages: msgs } })
+    return NextResponse.json({ ok: true })
+  }
+
   // ---- MSG: append new transcript messages ----
   if (op === 'msg') {
     const incoming = Array.isArray(body?.messages) ? body.messages : []
@@ -155,18 +177,24 @@ export async function POST(req: NextRequest) {
         sender: m.role === 'user' ? 'visitor' : m.role === 'admin' ? 'admin' : 'linda',
         content: String(m.content).slice(0, 2000),
         at: new Date().toISOString(),
+        status: m.role === 'user' ? 'seen' : 'sent',
       }))
     if (!mapped.length) return NextResponse.json({ ok: true })
+    const hasVisitorMsg = mapped.some((m: any) => m.sender === 'visitor')
 
     const current = existing?.messages || []
     // Append only messages not already stored (dedupe by content tail)
     const fresh = mapped.filter((nm: any) => !current.some((cm: any) => cm.content === nm.content))
     if (existing) {
+      // A visitor message proves they're watching — upgrade all prior outbound to 'seen'
+      const upgraded = hasVisitorMsg
+        ? current.map((cm: any) => (cm.sender !== 'visitor' && (cm.status || 'sent') !== 'seen' ? { ...cm, status: 'seen' } : cm))
+        : current
       await payload.update({
         collection: COLLECTION,
         id: existing.id,
         data: {
-          messages: [...current, ...fresh].slice(-100),
+          messages: [...upgraded, ...fresh].slice(-100),
           lastSeenAt: new Date().toISOString(),
         },
       })

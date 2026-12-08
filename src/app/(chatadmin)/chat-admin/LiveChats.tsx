@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-type ChatMsg = { sender: 'visitor' | 'linda' | 'admin'; content: string; at?: string }
+type ChatMsg = { sender: 'visitor' | 'linda' | 'admin'; content: string; at?: string; status?: string }
 type Session = {
   id: number | string
   visitorId: string
@@ -416,7 +416,17 @@ export default function LiveChats({ agentName }: { agentName: string }) {
                       <div className="rounded-2xl px-3.5 py-2 text-sm" style={{ background: SENDER_STYLE[m.sender] || '#334155', color: '#fff', whiteSpace: 'pre-wrap', lineHeight: 1.45 }}>
                         {m.content}
                       </div>
-                      <div style={{ fontSize: '0.65rem', color: '#475569', marginTop: '0.15rem' }}>{fmtTime(m.at)}</div>
+                      <div style={{ fontSize: '0.65rem', marginTop: '0.15rem', display: 'flex', gap: '0.3rem', alignItems: 'center', justifyContent: m.sender === 'visitor' ? 'flex-start' : 'flex-end' }}>
+                        <span style={{ color: '#475569' }}>{fmtTime(m.at)}</span>
+                        {m.sender !== 'visitor' && (
+                          <span style={{
+                            fontWeight: 700, fontSize: '0.7rem',
+                            color: m.status === 'seen' ? '#34d399' : m.status === 'delivered' ? '#94a3b8' : '#475569',
+                          }} title={m.status === 'seen' ? 'Seen by visitor' : m.status === 'delivered' ? 'Delivered to visitor' : 'Sent'}>
+                            {m.status === 'seen' ? '✓✓ Seen' : m.status === 'delivered' ? '✓✓' : '✓ Sent'}
+                          </span>
+                        )}
+                      </div>
                     </div>
                   </div>
                 ))}

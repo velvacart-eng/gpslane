@@ -75,6 +75,17 @@ export const ChatSessions: CollectionConfig = {
         },
         { name: 'content', type: 'textarea', required: true },
         { name: 'at', type: 'date' },
+        {
+          name: 'status',
+          type: 'select',
+          defaultValue: 'sent',
+          options: [
+            { label: 'Sent', value: 'sent' },
+            { label: 'Delivered', value: 'delivered' },
+            { label: 'Seen', value: 'seen' },
+          ],
+          admin: { description: 'Receipt state for outbound (Linda/agent) messages — visitor messages are always seen' },
+        },
       ],
     },
   ],
