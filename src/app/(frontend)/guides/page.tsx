@@ -8,6 +8,17 @@ export const metadata = {
 
 const GUIDES = [
   {
+    href: '/guides/best-gps-for-rv-travel',
+    title: 'Best GPS for RV Travel',
+    desc: 'Why car navigation endangers a motorhome — the routing features that prevent bridge strikes, weight-limit traps, and propane-restricted tunnels.',
+  },
+  {
+    href: '/guides/garmin-vs-tomtom',
+    title: 'Garmin vs TomTom: An Honest Comparison',
+    desc: 'The two brands that matter in dedicated GPS — interface philosophy, traffic, updates, and which one fits the way you drive.',
+  },
+
+  {
     href: '/guides/best-gps-for-truck-drivers',
     title: 'Best GPS Features for Truck Drivers',
     desc: 'What actually matters in a truck GPS — screen size, truck-specific routing, lane guidance and mount compatibility.',
