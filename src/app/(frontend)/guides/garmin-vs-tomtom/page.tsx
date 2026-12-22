@@ -133,6 +133,48 @@ export default function GarminVsTomTomPage() {
         best-informed advisor you will ever have riding shotgun. It is still an advisor.
       </p>
 
+      <h2>🛒 The Specific Models Worth Your Money</h2>
+      <p className="muted">
+        Brand matters less than tier — both companies sell excellent units and disappointing
+        ones, often at similar prices. On the Garmin side, the sweet spot is the DriveSmart
+        line: the 65, 76, and 86 differ mostly in screen size, and all of them include
+        lifetime North America maps, voice command that actually works, and the driver
+        alerts that make Garmin feel like a cautious co-pilot. Below that line, the Drive 52
+        is honest value but drops the voice command. Above it, the RV and dezl truck lines
+        are specialist tools — excellent at their job, wasted money if that job is not yours.
+      </p>
+      <p className="muted">
+        TomTom&apos;s lineup is simpler to parse. The GO Discover is the flagship experience —
+        the big bright screen, the fastest interface, the lane guidance people fall in love
+        with. The GO Navigator gets you most of that for less. What to watch with TomTom is
+        the fine print on map subscriptions: some regions and some bundles include lifetime
+        updates, others sell the first year and then quietly expect a renewal. Both brands
+        pull this trick in some form — the honest move is to check the exact box text for
+        the unit in your cart, not the marketing line for the brand.
+      </p>
+
+      <h2>📅 What Ownership Actually Looks Like in Year One</h2>
+      <p className="muted">
+        The first week with either unit is genuinely pleasant — the mount clicks in, the
+        satellite lock takes seconds, and there is something quietly luxurious about a screen
+        that exists only to get you home. Around week three, the first update notification
+        arrives, and this is where ownership splits into two kinds of people. The ones who
+        plug in that evening never think about it again; the update runs while dinner cooks.
+        The ones who postpone it meet the same prompt for months, and slowly the device
+        becomes the thing on the dash that nags. Neither brand can fix this for you, though
+        both have made the process far easier than it was — Wi-Fi updates on mid-range and
+        up mean the unit often updates itself in the driveway without a computer involved
+        at all.
+      </p>
+      <p className="muted">
+        The other honest truth of year one: you will stop noticing the GPS on roads you
+        know, and you will be intensely grateful for it on exactly one trip — the detour
+        around the jackknifed truck, the unfamiliar city at night in the rain, the exit
+        that splits into three ramps in eight hundred feet. Owners do not use these devices
+        every day. They use them on the days that matter, which is precisely what they are
+        for.
+      </p>
+
       <h2>🧭 Choose Garmin If...</h2>
       <ul className="check-list muted">
         {CHOOSE_GARMIN.map((item) => (
