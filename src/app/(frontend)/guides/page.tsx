@@ -8,6 +8,11 @@ export const metadata = {
 
 const GUIDES = [
   {
+    href: '/guides/update-garmin-maps-without-computer',
+    title: 'Update Garmin Maps Without a Computer',
+    desc: 'The exact Wi-Fi update process, compatible Garmin models, storage fixes, and when Garmin Express is still the right tool.',
+  },
+  {
     href: '/guides/best-gps-for-rv-travel',
     title: 'Best GPS for RV Travel',
     desc: 'Why car navigation endangers a motorhome — the routing features that prevent bridge strikes, weight-limit traps, and propane-restricted tunnels.',
