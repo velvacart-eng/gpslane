@@ -8,6 +8,11 @@ export const metadata = {
 
 const GUIDES = [
   {
+    href: '/guides/garmin-express-not-recognizing-device',
+    title: 'Garmin Express Not Recognizing Device?',
+    desc: 'Fix USB cable, powered-mount, transfer-mode, Windows, and Mac permission problems in the right order — without factory-resetting too early.',
+  },
+  {
     href: '/guides/update-garmin-maps-without-computer',
     title: 'Update Garmin Maps Without a Computer',
     desc: 'The exact Wi-Fi update process, compatible Garmin models, storage fixes, and when Garmin Express is still the right tool.',
