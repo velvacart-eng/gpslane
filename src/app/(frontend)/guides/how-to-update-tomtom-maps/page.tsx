@@ -3,7 +3,7 @@ import GuideSchema from '../../../../components/GuideSchema'
 
 export const metadata = {
   title: 'How to Update TomTom Maps: Complete Guide (USA & Canada)',
-  description: 'Step-by-step guide to updating TomTom GPS maps — MyDrive Connect, Wi-Fi updates, and fixes for common update errors. Or get expert help for $99.99.',
+  description: 'Step-by-step guide to updating TomTom GPS maps — MyDrive Connect, Wi-Fi updates, and fixes for common update errors — or get expert help by phone.',
   keywords: 'update TomTom maps, TomTom MyDrive Connect, TomTom map update USA, TomTom GPS update, TomTom GO',
 }
 
@@ -36,7 +36,7 @@ export default function TomTomUpdateGuidePage() {
         <h1>How to Update TomTom Maps</h1>
         <p className="lede">
           Complete 2026 guide to updating TomTom GPS devices — MyDrive Connect, Wi-Fi updates,
-          and troubleshooting when things go wrong. Or get expert help for $99.99.
+          and troubleshooting when things go wrong — or get expert help by phone.
         </p>
       </div>
 
@@ -69,12 +69,12 @@ export default function TomTomUpdateGuidePage() {
       <h2>🧑‍💻 Prefer Expert Help?</h2>
       <p className="muted">
         TomTom updates can be finicky — MyDrive Connect errors, slow downloads, and space issues are common.
-        GPS Lane offers a professional map update service for <strong>$99.99 USD</strong> where our
+        GPS Lane offers a professional map update service where our
         technicians handle everything: verify your model, install the latest USA &amp; Canada maps, and
         guide you by phone until it works.
       </p>
       <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', marginTop: '1rem' }}>
-        <Link href="/gps-maps-updates" className="btn btn-primary">Start GPS Maps Updates</Link>
+        <a href="tel:+18449667866" className="btn btn-primary">Call (844) 966-7866</a>
         <Link href="/contact" className="btn btn-ghost">Ask a Question First</Link>
       </div>
 

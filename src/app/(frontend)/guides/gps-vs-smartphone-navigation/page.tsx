@@ -47,7 +47,8 @@ export default function GpsVsPhone() {
       </p>
       <p className="muted">
         Whatever you drive with, keeping maps current matters. Outdated maps cause wrong turns and
-        missed exits — see our <Link href="/gps-maps-updates">GPS map update service</Link> or the{' '}
+        missed exits — call <a href="tel:+18449667866">(844) 966-7866</a> if an update ever fights
+        you, or see the{' '}
         <Link href="/how-to-update-gps-maps-diy-guide">DIY update guide</Link>.
       </p>
 

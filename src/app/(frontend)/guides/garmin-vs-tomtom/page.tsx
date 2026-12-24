@@ -231,13 +231,12 @@ export default function GarminVsTomTomPage() {
       <p className="muted">
         Whichever brand sits on your dash, its value depends entirely on current maps. If the
         update process is fighting you — or you would simply rather have it done right the
-        first time — GPS Lane offers a professional map update service for{' '}
-        <strong>$99.99 USD</strong>. We work on both Garmin and TomTom units: our technicians
+        first time — GPS Lane offers a professional map update service. We work on both Garmin and TomTom units: our technicians
         verify your exact model, install the latest USA &amp; Canada maps, and walk you through
         everything by phone until it works — guaranteed.
       </p>
       <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', marginTop: '1rem' }}>
-        <Link href="/gps-maps-updates" className="btn btn-primary">Start GPS Maps Updates</Link>
+        <a href="tel:+18449667866" className="btn btn-primary">Call (844) 966-7866</a>
         <Link href="/contact" className="btn btn-ghost">Ask a Question First</Link>
       </div>
 

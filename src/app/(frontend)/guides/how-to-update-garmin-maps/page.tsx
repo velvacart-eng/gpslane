@@ -3,7 +3,7 @@ import GuideSchema from '../../../../components/GuideSchema'
 
 export const metadata = {
   title: 'How to Update Garmin Maps: Complete Guide (USA & Canada)',
-  description: 'Step-by-step guide to updating Garmin GPS maps — Garmin Express, Wi-Fi updates, Drive app, and what to do when updates fail. Or get expert help for $99.99.',
+  description: 'Step-by-step guide to updating Garmin GPS maps — Garmin Express, Wi-Fi updates, Drive app, and what to do when updates fail — or get expert help by phone.',
   keywords: 'update Garmin maps, Garmin Express, Garmin map update USA, Garmin GPS update, Garmin Drive',
 }
 
@@ -36,7 +36,7 @@ export default function GarminUpdateGuidePage() {
         <h1>How to Update Garmin Maps</h1>
         <p className="lede">
           Complete 2026 guide to updating Garmin GPS devices — Garmin Express, Wi-Fi updates,
-          Drive app, and troubleshooting when things go wrong. Or get expert help for $99.99.
+          Drive app, and troubleshooting when things go wrong — or get expert help by phone.
         </p>
       </div>
 
@@ -69,12 +69,12 @@ export default function GarminUpdateGuidePage() {
       <h2>🧑‍💻 Too Complicated? Get Expert Help</h2>
       <p className="muted">
         If Garmin Express is giving you trouble, or you just want it done right the first time,
-        GPS Lane offers a professional map update service for <strong>$99.99 USD</strong>. Our
+        GPS Lane offers a professional map update service. Our
         technicians verify your model, install the latest USA &amp; Canada maps, and guide you
         by phone until everything works — guaranteed.
       </p>
       <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', marginTop: '1rem' }}>
-        <Link href="/gps-maps-updates" className="btn btn-primary">Start GPS Maps Updates</Link>
+        <a href="tel:+18449667866" className="btn btn-primary">Call (844) 966-7866</a>
         <Link href="/contact" className="btn btn-ghost">Ask a Question First</Link>
       </div>
 

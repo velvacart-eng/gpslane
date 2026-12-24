@@ -3,7 +3,7 @@ import GuideSchema from '../../../../components/GuideSchema'
 
 export const metadata = {
   title: 'GPS Map Update Not Working? 15 Fixes That Actually Help',
-  description: 'GPS map update failing, freezing or not installing? 15 proven fixes for Garmin, TomTom, Magellan and standalone car GPS units — or get expert help for $99.99.',
+  description: 'GPS map update failing, freezing or not installing? 15 proven fixes for Garmin, TomTom, Magellan and standalone car GPS units — or get expert help by phone.',
   keywords: 'GPS map update not working, GPS update failed, Garmin update stuck, TomTom update error, GPS update troubleshooting',
 }
 
@@ -53,12 +53,12 @@ export default function GpsMapUpdateNotWorkingPage() {
       <h2>Still Stuck? Get It Done For You</h2>
       <p className="muted">
         If you&apos;ve tried everything above and the update still won&apos;t cooperate, GPS Lane offers a
-        <strong> professional map update service for $99.99 USD</strong>. Our technicians verify your
+        <strong> professional map update service</strong>. Our technicians verify your
         exact model, source the correct latest USA &amp; Canada maps, and walk you through the update
         over the phone until it&apos;s confirmed working.
       </p>
       <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', marginTop: '1rem' }}>
-        <Link href="/gps-maps-updates" className="btn btn-primary">Start GPS Maps Updates</Link>
+        <a href="tel:+18449667866" className="btn btn-primary">Call (844) 966-7866</a>
         <a href="tel:+18449667866" className="btn btn-ghost">Call +1 (844) 966-7866</a>
       </div>
 

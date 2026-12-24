@@ -46,9 +46,8 @@ export default function TruckGpsGuide() {
       <h2>4. Map Updates</h2>
       <p className="muted">
         Construction zones and new truck routes change constantly. Whatever device you choose,
-        confirm how map updates work before buying — and keep them current. GPS Lane&apos;s{' '}
-        <Link href="/gps-maps-updates">map update service</Link> can help if your current unit is
-        supported.
+        confirm how map updates work before buying — and keep them current. If updating ever
+        fights you, call <a href="tel:+18449667866">(844) 966-7866</a> and a specialist will help.
       </p>
 
       <h2>5. Power and Mounting</h2>

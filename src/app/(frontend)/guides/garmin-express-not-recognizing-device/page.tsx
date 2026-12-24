@@ -190,13 +190,13 @@ export default function GarminExpressNotRecognizingDevicePage() {
       </p>
       <p className="muted">
         If you’d rather not spend another evening swapping cables and permission settings, GPS Lane
-        offers a professional map update service for <strong>$99.99 USD</strong>. Our technicians
+        offers a professional map update service. Our technicians
         verify your exact Garmin model, work through the connection problem, install the latest USA
         &amp; Canada maps, and stay with you by phone until the update is confirmed working —
         guaranteed.
       </p>
       <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', marginTop: '1rem' }}>
-        <Link href="/gps-maps-updates" className="btn btn-primary">Start GPS Maps Updates</Link>
+        <a href="tel:+18449667866" className="btn btn-primary">Call (844) 966-7866</a>
         <Link href="/contact" className="btn btn-ghost">Ask a Question First</Link>
       </div>
 

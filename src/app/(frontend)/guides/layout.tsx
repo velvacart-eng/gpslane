@@ -6,17 +6,13 @@ export default function GuidesLayout({ children }: { children: React.ReactNode }
       <div className="guides-content">{children}</div>
       <aside className="guides-rail">
         <div className="rail-card rail-card-accent">
-          <h3>Map Update Service</h3>
+          <h3>Map Update Help</h3>
           <p>
-            Garmin &amp; TomTom units updated professionally — latest USA &amp; Canada maps,
-            verified for your exact model. Guaranteed to work, with phone support until it does.
+            Facing issues updating your maps — or want them updated correctly for your exact
+            Garmin or TomTom model? Call us and a specialist will walk you through it.
           </p>
-          <p className="rail-price">$99.99 USD</p>
-          <Link href="/gps-maps-updates" className="btn btn-primary" style={{ display: 'block', textAlign: 'center' }}>
-            Start GPS Maps Updates
-          </Link>
-          <a href="tel:+18449667866" className="rail-phone">
-            Questions? Call (844) 966-7866
+          <a href="tel:+18449667866" className="btn btn-primary" style={{ display: 'block', textAlign: 'center' }}>
+            Call (844) 966-7866
           </a>
         </div>
 
