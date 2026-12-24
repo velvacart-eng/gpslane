@@ -48,6 +48,7 @@ const NAV = [
   { href: '/', label: 'Home' },
   { href: '/shop', label: 'Shop' },
   { href: '/map-updates', label: 'Map Updates' },
+  { href: '/guides', label: 'Guides' },
   { href: '/about', label: 'About' },
   { href: '/contact', label: 'Contact' },
 ]
