@@ -26,14 +26,14 @@ export const metadata = {
     template: '%s | GPS Lane',
   },
   description:
-    'GPS Lane — GPS navigation devices, mounts and accessories plus professional GPS map update service for USA and Canada. One-time $99.99 map updates, PayPal payments, real human support.',
+    'GPS Lane — GPS navigation devices, mounts and accessories plus professional GPS map update service for USA and Canada. PayPal payments, real human support by phone.',
   keywords:
     'GPS Lane, GPS map update, GPS navigation device, update GPS maps USA Canada, GPS devices, CarPlay display, GPS cycling computer',
   openGraph: {
     type: 'website',
     siteName: 'GPS Lane',
     title: 'GPS Lane - GPS Navigation Devices & Map Updates for USA & Canada',
-    description: 'Affordable GPS navigation devices and professional $99.99 map update service for USA and Canada.',
+    description: 'Affordable GPS navigation devices and professional GPS map update service for USA and Canada.',
     images: [{ url: '/logo-gpslane.png', width: 600, height: 400, alt: 'GPS Lane' }],
   },
   twitter: {
