@@ -37,7 +37,7 @@ export default function SiteFooter() {
             <li>✓ Verified USA &amp; Canada stock</li>
             <li>✓ Secure PayPal checkout</li>
             <li>✓ Tracking on every order</li>
-            <li>✓ $99.99 map update service</li>
+            <li>✓ Expert map update help by phone</li>
           </ul>
         </div>
         <div>
