@@ -8,6 +8,11 @@ export const metadata = {
 
 const GUIDES = [
   {
+    href: '/guides/garmin-nuvi-map-update',
+    title: 'Garmin Nuvi Map Update',
+    desc: 'What still works in 2026 — exact-model support, Garmin Express, memory-card rules, lifetime-map fine print, and when an old Nuvi is finished.',
+  },
+  {
     href: '/guides/garmin-express-not-recognizing-device',
     title: 'Garmin Express Not Recognizing Device?',
     desc: 'Fix USB cable, powered-mount, transfer-mode, Windows, and Mac permission problems in the right order — without factory-resetting too early.',

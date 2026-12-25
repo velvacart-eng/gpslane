@@ -14,7 +14,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/guides/how-to-update-garmin-maps', '/guides/how-to-update-tomtom-maps',
     '/guides/gps-map-update-not-working', '/guides/best-gps-for-rv-travel',
     '/guides/garmin-vs-tomtom', '/guides/update-garmin-maps-without-computer',
-    '/guides/garmin-express-not-recognizing-device',
+    '/guides/garmin-express-not-recognizing-device', '/guides/garmin-nuvi-map-update',
     '/map-updates', '/map-updates/request', '/map-updates/eligibility',
     '/how-to-update-gps-maps-diy-guide',
   ].map((p) => ({ url: `${base}${p}`, changeFrequency: 'weekly' as const, priority: p === '' ? 1 : 0.7 }))
