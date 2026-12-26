@@ -8,6 +8,11 @@ export const metadata = {
 
 const GUIDES = [
   {
+    href: '/guides/offline-gps-navigation',
+    title: 'Offline GPS Navigation',
+    desc: 'What works without cell service, what quietly stops, phone offline maps vs dedicated GPS, and the setup to test before a remote road trip.',
+  },
+  {
     href: '/guides/garmin-nuvi-map-update',
     title: 'Garmin Nuvi Map Update',
     desc: 'What still works in 2026 — exact-model support, Garmin Express, memory-card rules, lifetime-map fine print, and when an old Nuvi is finished.',
