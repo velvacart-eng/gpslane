@@ -2,6 +2,7 @@ import Link from 'next/link'
 import GuideSchema from '../../../../components/GuideSchema'
 
 export const metadata = {
+  alternates: { canonical: '/guides/offline-gps-navigation' },
   title: 'Offline GPS Navigation: How to Navigate Without Cell Service',
   description: 'Offline GPS navigation explained for USA and Canada drivers — what works without cell service, phone offline maps vs dedicated GPS, setup steps, and honest limits.',
   keywords: 'offline GPS navigation, GPS navigation without cell service, offline maps for road trips, dedicated GPS offline navigation, navigation without internet, GPS dead zones',

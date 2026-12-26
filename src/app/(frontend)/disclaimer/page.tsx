@@ -1,4 +1,5 @@
 export const metadata = {
+  alternates: { canonical: '/disclaimer' },
   title: 'Disclaimer | GPS Lane',
   description: 'GPS Lane disclaimer — independent GPS navigation brand, product sourcing transparency, map data limitations, liability and third-party links.',
   keywords: 'GPS Lane disclaimer, GPS independent brand, GPS map data disclaimer',

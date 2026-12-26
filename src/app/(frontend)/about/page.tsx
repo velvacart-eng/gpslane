@@ -1,6 +1,7 @@
 import Link from 'next/link'
 
 export const metadata = {
+  alternates: { canonical: '/about' },
   title: 'About GPS Lane | GPS Navigation Brand USA & Canada',
   description: 'Learn about GPS Lane — an independent GPS navigation brand based in Wasco, Oregon, providing affordable GPS devices, professional map updates and trusted support for USA and Canada drivers.',
   keywords: 'GPS Lane, GPS navigation, GPS devices USA Canada, map update service, about GPS Lane',

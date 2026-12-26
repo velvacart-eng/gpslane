@@ -2,6 +2,7 @@ import Link from 'next/link'
 import GuideSchema from '../../../../components/GuideSchema'
 
 export const metadata = {
+  alternates: { canonical: '/guides/gps-map-update-not-working' },
   title: 'GPS Map Update Not Working? 15 Fixes That Actually Help',
   description: 'GPS map update failing, freezing or not installing? 15 proven fixes for Garmin, TomTom, Magellan and standalone car GPS units — or get expert help by phone.',
   keywords: 'GPS map update not working, GPS update failed, Garmin update stuck, TomTom update error, GPS update troubleshooting',

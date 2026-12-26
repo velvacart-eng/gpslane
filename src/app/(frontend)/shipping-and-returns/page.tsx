@@ -1,6 +1,7 @@
 import ReturnRequestForm from './ReturnRequestForm'
 
 export const metadata = {
+  alternates: { canonical: '/shipping-and-returns' },
   title: 'Shipping & Returns Policy | GPS Lane',
   description: 'GPS Lane shipping and returns policy — order processing, USA & Canada delivery times, tracking, customs, refunds, cancellations and return process for GPS devices and map update services.',
   keywords: 'GPS Lane shipping policy, GPS device returns, GPS refund policy, USA Canada shipping',

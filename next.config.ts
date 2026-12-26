@@ -27,6 +27,13 @@ const nextConfig: NextConfig = {
   async redirects() {
     // Preserve legacy gpslane.com (Zyro) URLs with 301s to new canonical routes.
     return [
+      // Consolidate duplicate host: canonicals/metadataBase use apex, so www redirects to apex.
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'www.gpslane.com' }],
+        destination: 'https://gpslane.com/:path*',
+        permanent: true,
+      },
       { source: '/gps-maps-updates', destination: '/map-updates', permanent: true },
       { source: '/about-us', destination: '/about', permanent: true },
       { source: '/shipping', destination: '/shipping-and-returns', permanent: true },

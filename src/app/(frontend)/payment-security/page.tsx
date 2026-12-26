@@ -1,4 +1,5 @@
 export const metadata = {
+  alternates: { canonical: '/payment-security' },
   title: 'Payment Security | GPS Lane',
   description: 'How GPS Lane keeps your payment safe — PayPal-only checkout, SSL encryption, buyer protection, and no stored card data.',
 }

@@ -10,7 +10,11 @@ export async function generateMetadata({ params }: { params: Promise<{ category:
   const cats = await getActiveCategories()
   const cat = cats.find((c: any) => c.slug === category)
   if (!cat) return { title: 'Category' }
-  return { title: cat.name, description: cat.description ?? `Shop ${cat.name} at GPS Lane.` }
+  return {
+    title: cat.name,
+    description: cat.description ?? `Shop ${cat.name} at GPS Lane.`,
+    alternates: { canonical: `/shop/${cat.slug}` },
+  }
 }
 
 export default async function CategoryPage({ params }: { params: Promise<{ category: string }> }) {

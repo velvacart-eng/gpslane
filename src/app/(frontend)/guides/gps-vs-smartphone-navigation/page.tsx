@@ -2,6 +2,7 @@ import Link from 'next/link'
 import GuideSchema from '../../../../components/GuideSchema'
 
 export const metadata = {
+  alternates: { canonical: '/guides/gps-vs-smartphone-navigation' },
   title: 'GPS Device vs Smartphone Navigation | GPS Lane Guides',
   description: 'An honest GPS vs smartphone comparison — reliability, offline maps, battery drain, mount needs and when each makes sense for USA & Canada drivers.',
   keywords: 'GPS vs smartphone navigation, dedicated GPS vs phone, phone GPS navigation pros cons',

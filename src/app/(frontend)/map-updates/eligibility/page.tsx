@@ -1,6 +1,7 @@
 import Link from 'next/link'
 
 export const metadata = {
+  alternates: { canonical: '/map-updates/eligibility' },
   title: 'GPS Map Update Eligibility | GPS Lane',
   description: 'Check whether your GPS device can be updated — manufacturer support, map regions for USA & Canada, and what to expect from GPS Lane\u2019s map update service.',
   keywords: 'GPS map update eligibility, compatible GPS devices, GPS map update requirements',

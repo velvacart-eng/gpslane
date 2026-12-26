@@ -2,6 +2,7 @@ import Link from 'next/link'
 import GuideSchema from '../../../../components/GuideSchema'
 
 export const metadata = {
+  alternates: { canonical: '/guides/update-garmin-maps-without-computer' },
   title: 'Update Garmin Maps Without a Computer: Wi-Fi Guide (2026)',
   description: 'Learn how to update Garmin maps without a computer using built-in Wi-Fi — compatible models, exact steps, storage fixes, network requirements, and honest limits.',
   keywords: 'update Garmin maps without computer, Garmin Wi-Fi map update, update Garmin GPS without laptop, Garmin wireless update, Garmin Express alternative',

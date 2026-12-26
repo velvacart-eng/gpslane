@@ -2,6 +2,7 @@ import Link from 'next/link'
 import GuideSchema from '../../../../components/GuideSchema'
 
 export const metadata = {
+  alternates: { canonical: '/guides/best-gps-for-truck-drivers' },
   title: 'Best GPS Features for Truck Drivers | GPS Lane Guides',
   description: 'What truck drivers should look for in a GPS — screen size, truck-specific routing, lane guidance, weight limits and mount compatibility explained.',
   keywords: 'truck GPS, best GPS for truck drivers, truck navigation system, GPS for semi truck',

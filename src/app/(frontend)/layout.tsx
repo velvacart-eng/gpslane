@@ -19,6 +19,7 @@ const robotoCondensed = Roboto_Condensed({
 export const metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://gpslane.com'),
   alternates: {
+    canonical: '/',
     languages: { 'en-US': '/', 'en-CA': '/', 'x-default': '/' },
   },
   title: {

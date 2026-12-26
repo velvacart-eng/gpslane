@@ -1,6 +1,7 @@
 import ContactForm from './ContactForm'
 
 export const metadata = {
+  alternates: { canonical: '/contact' },
   title: 'Contact GPS Lane | GPS Support USA & Canada',
   description: 'Contact GPS Lane for GPS map updates, orders and support. Call +1 (844) 966-7866, email info@gpslane.com — serving the USA and Canada, Mon–Sat 9 AM – 7 PM PT.',
   keywords: 'contact GPS Lane, GPS customer support, map update help, GPS Lane phone number',

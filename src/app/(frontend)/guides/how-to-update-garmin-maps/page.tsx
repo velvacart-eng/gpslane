@@ -2,6 +2,7 @@ import Link from 'next/link'
 import GuideSchema from '../../../../components/GuideSchema'
 
 export const metadata = {
+  alternates: { canonical: '/guides/how-to-update-garmin-maps' },
   title: 'How to Update Garmin Maps: Complete Guide (USA & Canada)',
   description: 'Step-by-step guide to updating Garmin GPS maps — Garmin Express, Wi-Fi updates, Drive app, and what to do when updates fail — or get expert help by phone.',
   keywords: 'update Garmin maps, Garmin Express, Garmin map update USA, Garmin GPS update, Garmin Drive',

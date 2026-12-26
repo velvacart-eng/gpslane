@@ -2,6 +2,7 @@ import Link from 'next/link'
 import GuideSchema from '../../../../components/GuideSchema'
 
 export const metadata = {
+  alternates: { canonical: '/guides/best-gps-for-rv-travel' },
   title: 'Best GPS for RV Travel: What Actually Matters (USA & Canada)',
   description: 'Choosing an RV GPS — why car navigation fails motorhomes, the routing features that prevent disasters, screen size, and when a tablet setup makes sense.',
   keywords: 'best GPS for RV, RV GPS navigation, motorhome GPS, RV routing, GPS for travel trailer, RV trip planner',

@@ -2,6 +2,7 @@ import { getPayloadClient } from '../../../lib/storefront'
 
 export const dynamic = 'force-dynamic'
 export const metadata = {
+  alternates: { canonical: '/track-order' },
   title: 'Track Your Order | GPS Lane',
   description: 'Check your GPS Lane order status and tracking — enter your order number and email.',
 }

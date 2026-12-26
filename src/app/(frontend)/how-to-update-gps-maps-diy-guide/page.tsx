@@ -3,6 +3,7 @@ import GuideSchema from '../../../components/GuideSchema'
 import MapUpdateRequestForm from '../map-updates/request/RequestForm'
 
 export const metadata = {
+  alternates: { canonical: '/how-to-update-gps-maps-diy-guide' },
   title: 'How to Update GPS Maps (DIY Guide) | GPS Lane',
   description: 'Free step-by-step DIY guide to updating your GPS maps yourself — connect your device, backup maps, download and install the latest USA & Canada map data safely.',
   keywords: 'how to update GPS maps, DIY GPS map update, update TomTom maps, update Garmin maps, GPS map update guide USA Canada',

@@ -1,4 +1,5 @@
 export const metadata = {
+  alternates: { canonical: '/terms' },
   title: 'Terms & Conditions | GPS Lane',
   description: 'GPS Lane terms and conditions — products, payments via PayPal, shipping, returns, map update service policy, intellectual property and governing law.',
   keywords: 'GPS Lane terms, GPS purchase terms, GPS Lane policies',

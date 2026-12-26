@@ -1,4 +1,5 @@
 export const metadata = {
+  alternates: { canonical: '/accessibility' },
   title: 'Accessibility Statement | GPS Lane',
   description: 'GPS Lane accessibility commitment — our efforts to make gpslane.com usable for everyone, and how to report barriers.',
 }

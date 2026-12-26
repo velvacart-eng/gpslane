@@ -1,4 +1,5 @@
 export const metadata = {
+  alternates: { canonical: '/faq' },
   title: 'GPS Lane FAQs | GPS Map Updates & Devices Help',
   description: 'Answers to common GPS Lane questions — GPS map update service cost ($99.99 one-time), device compatibility, shipping to USA & Canada, PayPal payments, returns and refunds.',
   keywords: 'GPS Lane FAQ, GPS map update cost, GPS device compatibility, GPS shipping USA Canada',

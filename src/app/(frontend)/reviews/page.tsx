@@ -3,6 +3,7 @@ import { getPayloadClient, mediaUrl } from '../../../lib/storefront'
 
 export const dynamic = 'force-dynamic'
 export const metadata = {
+  alternates: { canonical: '/reviews' },
   title: 'Customer Reviews | GPS Lane',
   description: 'Real reviews from GPS Lane customers — GPS devices, navigation screens and map update service across the USA & Canada.',
 }

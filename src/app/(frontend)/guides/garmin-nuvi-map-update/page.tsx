@@ -2,6 +2,7 @@ import Link from 'next/link'
 import GuideSchema from '../../../../components/GuideSchema'
 
 export const metadata = {
+  alternates: { canonical: '/guides/garmin-nuvi-map-update' },
   title: 'Garmin Nuvi Map Update: What Still Works in 2026',
   description: 'Garmin Nuvi map update guide for USA and Canada drivers — how to check support, use Garmin Express, solve storage problems, and know when a Nuvi is finished.',
   keywords: 'Garmin Nuvi map update, update Garmin Nuvi maps, Nuvi lifetime maps, Garmin Express Nuvi update, Nuvi map update failed, old Garmin Nuvi update',

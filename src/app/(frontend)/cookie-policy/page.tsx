@@ -1,4 +1,5 @@
 export const metadata = {
+  alternates: { canonical: '/cookie-policy' },
   title: 'Cookie Policy | GPS Lane',
   description: 'How GPS Lane uses cookies and similar technologies — analytics (Google), live chat (JivoChat), cart storage, and your choices.',
 }

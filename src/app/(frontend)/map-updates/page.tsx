@@ -3,6 +3,7 @@ import MapUpdateRequestForm from './request/RequestForm'
 import Link from 'next/link'
 
 export const metadata = {
+  alternates: { canonical: '/map-updates' },
   title: 'GPS Map Updates for USA & Canada | GPS Lane Express Service',
   description: 'Express GPS map update service for USA & Canada drivers — latest map data, technician-guided installation by phone, one-time $99.99 fee, no subscriptions. Pay only after compatibility is confirmed.',
   keywords: 'GPS map update service, update GPS maps USA Canada, GPS map update cost, TomTom Garmin map update, GPS navigation maps',

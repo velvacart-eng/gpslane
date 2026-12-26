@@ -2,6 +2,7 @@ import Link from 'next/link'
 import GuideSchema from '../../../../components/GuideSchema'
 
 export const metadata = {
+  alternates: { canonical: '/guides/garmin-vs-tomtom' },
   title: 'Garmin vs TomTom: An Honest Comparison for USA & Canada Drivers',
   description: 'Garmin vs TomTom compared honestly — maps, traffic, interface, updates, and durability. Which brand fits which driver, and the differences nobody mentions.',
   keywords: 'Garmin vs TomTom, best GPS brand, TomTom vs Garmin comparison, which GPS to buy, Garmin or TomTom USA Canada',

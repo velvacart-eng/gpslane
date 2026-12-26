@@ -1,6 +1,7 @@
 import MapUpdateRequestForm from './RequestForm'
 
 export const metadata = {
+  alternates: { canonical: '/map-updates/request' },
   title: 'Request a GPS Map Update | GPS Lane',
   description: 'Request a professional GPS map update — tell us your name, GPS device model and phone number. A GPS Lane technician calls to confirm compatibility before any payment.',
   keywords: 'request GPS map update, schedule GPS map update, GPS map update form',

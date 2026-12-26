@@ -2,6 +2,7 @@ import Link from 'next/link'
 import GuideSchema from '../../../../components/GuideSchema'
 
 export const metadata = {
+  alternates: { canonical: '/guides/how-to-update-tomtom-maps' },
   title: 'How to Update TomTom Maps: Complete Guide (USA & Canada)',
   description: 'Step-by-step guide to updating TomTom GPS maps — MyDrive Connect, Wi-Fi updates, and fixes for common update errors — or get expert help by phone.',
   keywords: 'update TomTom maps, TomTom MyDrive Connect, TomTom map update USA, TomTom GPS update, TomTom GO',

@@ -2,6 +2,7 @@ import Link from 'next/link'
 import GuideSchema from '../../../../components/GuideSchema'
 
 export const metadata = {
+  alternates: { canonical: '/guides/garmin-express-not-recognizing-device' },
   title: 'Garmin Express Not Recognizing Device? How to Fix It',
   description: 'Garmin Express not recognizing your GPS? Fix USB cable, port, mount, file-transfer mode, Windows, and Mac permission problems with this step-by-step guide.',
   keywords: 'Garmin Express not recognizing device, Garmin Express not detecting device, Garmin device not found, Garmin USB device not recognized, Garmin Express connection problem',

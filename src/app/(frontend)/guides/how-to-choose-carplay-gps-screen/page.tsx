@@ -2,6 +2,7 @@ import Link from 'next/link'
 import GuideSchema from '../../../../components/GuideSchema'
 
 export const metadata = {
+  alternates: { canonical: '/guides/how-to-choose-carplay-gps-screen' },
   title: 'How to Choose a CarPlay GPS Screen | GPS Lane Guides',
   description: 'Buying a portable CarPlay/Android Auto GPS screen? Screen size, standalone GPS vs projection-only, dash vs windshield mount and compatibility — explained simply.',
   keywords: 'CarPlay GPS screen, portable CarPlay display, Android Auto screen, how to choose CarPlay screen',

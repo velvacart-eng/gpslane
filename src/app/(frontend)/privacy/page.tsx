@@ -1,4 +1,5 @@
 export const metadata = {
+  alternates: { canonical: '/privacy' },
   title: 'Privacy Policy | GPS Lane',
   description: 'GPS Lane privacy policy — what data we collect, how we use it, PayPal payments, cookies, data retention and your privacy rights for GPS orders and map update requests.',
   keywords: 'GPS Lane privacy policy, GPS data protection, GPS Lane cookies',
